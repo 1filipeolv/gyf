@@ -4,6 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenContainer from '../components/ScreenContainer';
 import ListRow from '../components/ListRow';
+import CheckinBanner from '../components/CheckinBanner';
+import CheckinReminderCard from '../components/CheckinReminderCard';
 import SectionTitle from '../components/SectionTitle';
 import { RootStackParamList } from '../navigation/types';
 import { resetTutorials } from '../utils/tutorial';
@@ -15,6 +17,7 @@ export default function MoreScreen() {
   return (
     <ScreenContainer title="Mais">
       <ScrollView showsVerticalScrollIndicator={false}>
+        <CheckinBanner />
         <SectionTitle title="Registros extras" />
         <ListRow icon="moon-outline" title="Passos e sono" detail="Gráficos de 14 dias e lembrete" onPress={() => nav.navigate('DailyLog')} />
         <ListRow icon="walk-outline" title="Atividades extras" detail="Corrida, caminhada, bicicleta, natação" onPress={() => nav.navigate('Activities')} />
@@ -22,6 +25,9 @@ export default function MoreScreen() {
         <SectionTitle title="Conta e dados" />
         <ListRow icon="person-outline" title="Perfil" detail="Dados pessoais, objetivo e descanso" onPress={() => nav.navigate('Profile')} />
         <ListRow icon="cloud-download-outline" title="Dados e backup" detail="Exportar e restaurar" onPress={() => nav.navigate('Backup')} />
+
+        <SectionTitle title="Lembretes" />
+        <CheckinReminderCard />
 
         <SectionTitle title="Ajuda" />
         <ListRow

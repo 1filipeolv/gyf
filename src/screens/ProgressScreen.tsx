@@ -10,6 +10,7 @@ import { RootStackParamList } from '../navigation/types';
 import { SITE_LABELS } from '../constants/measurements';
 import Tutorial from '../components/Tutorial';
 import ListRow from '../components/ListRow';
+import CheckinBanner from '../components/CheckinBanner';
 import { activitySummary, measurementDeltas, streakWeeks, weeklyVolume, weightSummary } from '../utils/dashboard';
 import { countPRs, fmtKg } from '../utils/stats';
 import { addDays, formatDateBR, toDateKey } from '../utils/date';
@@ -65,6 +66,7 @@ export default function ProgressScreen() {
         ]}
       />
       <ScrollView showsVerticalScrollIndicator={false}>
+        <CheckinBanner />
         <View style={styles.row}>
           <Kpi label="Treinos na semana" value={`${d.freq}/${d.target}`} ok={d.freq >= d.target} />
           <Kpi label="Sequência (sem.)" value={String(d.streak)} />

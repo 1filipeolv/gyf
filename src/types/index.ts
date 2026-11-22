@@ -152,6 +152,8 @@ export type Plan = Timestamped & {
 export type BodyWeight = Timestamped & {
   date: string;
   loggedAt?: number;
+  checkin?: boolean;
+  forSunday?: string;
   weightKg: number;
   bodyFatPct?: number;
   notes?: string;
@@ -160,6 +162,8 @@ export type BodyWeight = Timestamped & {
 export type Measurement = Timestamped & {
   date: string;
   loggedAt?: number;
+  checkin?: boolean;
+  forSunday?: string;
   values: Partial<Record<MeasurementSite, number>>;
   notes?: string;
 };

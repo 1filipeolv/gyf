@@ -7,6 +7,7 @@ import ScreenContainer from './ScreenContainer';
 import Banner from './Banner';
 import Button from './Button';
 import Card from './Card';
+import CheckinBanner from './CheckinBanner';
 import Chip from './Chip';
 import Input from './Input';
 import ListRow from './ListRow';
@@ -92,6 +93,7 @@ export default function WorkoutHome() {
         ]}
       />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <CheckinBanner />
         {hero ? (
           <Card variant="highlight">
             <View style={styles.top}>

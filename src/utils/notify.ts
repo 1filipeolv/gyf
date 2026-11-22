@@ -148,12 +148,17 @@ export const replaceWaterReminders = (dates: Date[]) =>
 
 const CHECKIN_ID = 'checkin-weekly';
 
+export const cancelCheckinReminder = () =>
+  enqueue(async () => {
+    await Notifications.cancelScheduledNotificationAsync(CHECKIN_ID).catch(() => {});
+  });
+
 export const scheduleCheckinReminder = (hour = 9) =>
   enqueue(async () => {
     await Notifications.cancelScheduledNotificationAsync(CHECKIN_ID).catch(() => {});
     await Notifications.scheduleNotificationAsync({
       identifier: CHECKIN_ID,
-      content: { title: 'Check-in da semana', body: 'Hoje é dia de registrar peso e medidas.' },
+      content: { title: 'Check-in da semana', body: 'Hoje é dia de registrar seu peso (e medidas, se quiser).' },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
         weekday: 1,
