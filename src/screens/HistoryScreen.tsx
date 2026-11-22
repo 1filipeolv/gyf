@@ -85,13 +85,13 @@ export default function HistoryScreen() {
 
   if (loading)
     return (
-      <ScreenContainer title="Histórico">
+      <ScreenContainer title="Histórico" stack>
         <ActivityIndicator color={colors.primary} />
       </ScreenContainer>
     );
 
   return (
-    <ScreenContainer title="Histórico">
+    <ScreenContainer title="Histórico" stack>
       <FlatList
         data={workouts}
         keyExtractor={(w) => w.id}

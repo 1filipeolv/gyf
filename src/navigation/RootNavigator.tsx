@@ -27,7 +27,9 @@ import ActivitiesScreen from '../screens/ActivitiesScreen';
 import DailyLogScreen from '../screens/DailyLogScreen';
 import NutritionScreen from '../screens/NutritionScreen';
 import WaterScreen from '../screens/WaterScreen';
-import MoreRecordsScreen from '../screens/MoreRecordsScreen';
+import HistoryScreen from '../screens/HistoryScreen';
+import AnalysisScreen from '../screens/AnalysisScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 import CheckinScreen from '../screens/CheckinScreen';
 import BalanceScreen from '../screens/BalanceScreen';
 import RealExpenditureScreen from '../screens/RealExpenditureScreen';
@@ -78,23 +80,25 @@ export default function RootNavigator() {
           })}
         >
           <Stack.Screen name="Tabs" component={TabNavigator} />
-          <Stack.Screen name="Routines" component={RoutinesScreen} options={{ headerShown: true, title: 'Rotinas' }} />
-          <Stack.Screen name="RoutineEdit" component={RoutineEditScreen} options={{ headerShown: true, title: 'Rotina' }} />
-          <Stack.Screen name="Library" component={LibraryScreen} options={{ headerShown: true, title: 'Biblioteca' }} />
-          <Stack.Screen name="WorkoutDetail" component={WorkoutDetailScreen} options={{ headerShown: true, title: 'Treino' }} />
-          <Stack.Screen name="Weight" component={WeightScreen} options={{ headerShown: true, title: 'Peso corporal' }} />
-          <Stack.Screen name="Measurements" component={MeasurementsScreen} options={{ headerShown: true, title: 'Medições' }} />
-          <Stack.Screen name="Photos" component={PhotosScreen} options={{ headerShown: true, title: 'Fotos' }} />
-          <Stack.Screen name="PhotoCompare" component={PhotoCompareScreen} options={{ headerShown: true, title: 'Comparar' }} />
+          <Stack.Screen name="Routines" component={RoutinesScreen} options={{ headerShown: true, title: 'Meus treinos' }} />
+          <Stack.Screen name="RoutineEdit" component={RoutineEditScreen} options={{ headerShown: true, title: 'Editar treino' }} />
+          <Stack.Screen name="Library" component={LibraryScreen} options={{ headerShown: true, title: 'Exercícios' }} />
+          <Stack.Screen name="WorkoutDetail" component={WorkoutDetailScreen} options={{ headerShown: true, title: 'Treino feito' }} />
+          <Stack.Screen name="Weight" component={WeightScreen} options={{ headerShown: true, title: 'Peso' }} />
+          <Stack.Screen name="Measurements" component={MeasurementsScreen} options={{ headerShown: true, title: 'Medidas' }} />
+          <Stack.Screen name="Photos" component={PhotosScreen} options={{ headerShown: true, title: 'Fotos de progresso' }} />
+          <Stack.Screen name="PhotoCompare" component={PhotoCompareScreen} options={{ headerShown: true, title: 'Comparar fotos' }} />
           <Stack.Screen name="Backup" component={BackupScreen} options={{ headerShown: true, title: 'Dados e backup' }} />
-          <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerShown: true, title: 'Frequência' }} />
-          <Stack.Screen name="Activities" component={ActivitiesScreen} options={{ headerShown: true, title: 'Atividades' }} />
-          <Stack.Screen name="DailyLog" component={DailyLogScreen} options={{ headerShown: true, title: 'Registro do dia' }} />
-          <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ headerShown: true, title: 'Alimentação' }} />
+          <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerShown: true, title: 'Calendário' }} />
+          <Stack.Screen name="Activities" component={ActivitiesScreen} options={{ headerShown: true, title: 'Atividades extras' }} />
+          <Stack.Screen name="DailyLog" component={DailyLogScreen} options={{ headerShown: true, title: 'Passos e sono' }} />
+          <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ headerShown: true, title: 'Calorias do dia' }} />
           <Stack.Screen name="Water" component={WaterScreen} options={{ headerShown: true, title: 'Água' }} />
-          <Stack.Screen name="MoreRecords" component={MoreRecordsScreen} options={{ headerShown: true, title: 'Mais registros' }} />
+          <Stack.Screen name="History" component={HistoryScreen} options={{ headerShown: true, title: 'Histórico de treinos' }} />
+          <Stack.Screen name="Analysis" component={AnalysisScreen} options={{ headerShown: true, title: 'Análise com IA' }} />
+          <Stack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: true, title: 'Perfil' }} />
           <Stack.Screen name="Checkin" component={CheckinScreen} options={{ headerShown: true, title: 'Check-in da semana' }} />
-          <Stack.Screen name="Balance" component={BalanceScreen} options={{ headerShown: true, title: 'Balanço' }} />
+          <Stack.Screen name="Balance" component={BalanceScreen} options={{ headerShown: true, title: 'Balanço de calorias' }} />
           <Stack.Screen name="RealExpenditure" component={RealExpenditureScreen} options={{ headerShown: true, title: 'Gasto real' }} />
           <Stack.Screen name="AnalysisHistory" component={AnalysisHistoryScreen} options={{ headerShown: true, title: 'Análises anteriores' }} />
           <Stack.Screen name="AnalysisDetail" component={AnalysisDetailScreen} options={{ headerShown: true, title: 'Análise' }} />

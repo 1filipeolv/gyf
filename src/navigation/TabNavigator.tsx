@@ -4,43 +4,35 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme';
 import { TabParamList } from './types';
-import HomeScreen from '../screens/HomeScreen';
-import MoreScreen from '../screens/MoreScreen';
 import WorkoutScreen from '../screens/WorkoutScreen';
-import HistoryScreen from '../screens/HistoryScreen';
+import FoodHomeScreen from '../screens/FoodHomeScreen';
+import BodyHomeScreen from '../screens/BodyHomeScreen';
 import ProgressScreen from '../screens/ProgressScreen';
-import AnalysisScreen from '../screens/AnalysisScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+import MoreScreen from '../screens/MoreScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const icons: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
-  Today: 'home',
   Workout: 'barbell',
-  Progress: 'trending-up',
+  FoodHome: 'nutrition',
+  BodyHome: 'body',
+  Evolution: 'trending-up',
   More: 'ellipsis-horizontal-circle',
-  History: 'time',
-  Analysis: 'sparkles',
-  Profile: 'person',
 };
 
 const labels: Record<keyof TabParamList, string> = {
-  Today: 'Hoje',
   Workout: 'Treino',
-  Progress: 'Progresso',
+  FoodHome: 'Alimentação',
+  BodyHome: 'Corpo',
+  Evolution: 'Evolução',
   More: 'Mais',
-  History: 'Histórico',
-  Analysis: 'Análise',
-  Profile: 'Perfil',
 };
-
-const hidden = { tabBarButton: () => null, tabBarItemStyle: { display: 'none' as const } };
 
 export default function TabNavigator() {
   const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
-      initialRouteName="Today"
+      initialRouteName="Workout"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
@@ -60,13 +52,11 @@ export default function TabNavigator() {
         tabBarIcon: ({ color, size }) => <Ionicons name={icons[route.name]} size={size + 2} color={color} />,
       })}
     >
-      <Tab.Screen name="Today" component={HomeScreen} />
       <Tab.Screen name="Workout" component={WorkoutScreen} />
-      <Tab.Screen name="Progress" component={ProgressScreen} />
+      <Tab.Screen name="FoodHome" component={FoodHomeScreen} />
+      <Tab.Screen name="BodyHome" component={BodyHomeScreen} />
+      <Tab.Screen name="Evolution" component={ProgressScreen} />
       <Tab.Screen name="More" component={MoreScreen} />
-      <Tab.Screen name="History" component={HistoryScreen} options={hidden} />
-      <Tab.Screen name="Analysis" component={AnalysisScreen} options={hidden} />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={hidden} />
     </Tab.Navigator>
   );
 }

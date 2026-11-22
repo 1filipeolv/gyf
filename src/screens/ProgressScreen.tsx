@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import ScreenContainer from '../components/ScreenContainer';
 import BarChart from '../components/BarChart';
@@ -10,7 +9,8 @@ import { useDashboard } from '../hooks/useDashboard';
 import { RootStackParamList } from '../navigation/types';
 import { SITE_LABELS } from '../constants/measurements';
 import Tutorial from '../components/Tutorial';
-import { activitySummary, measurementDeltas, nutritionSummary, streakWeeks, weeklyVolume, weightSummary } from '../utils/dashboard';
+import ListRow from '../components/ListRow';
+import { activitySummary, measurementDeltas, streakWeeks, weeklyVolume, weightSummary } from '../utils/dashboard';
 import { countPRs, fmtKg } from '../utils/stats';
 import { addDays, formatDateBR, toDateKey } from '../utils/date';
 import { photoUri } from '../services/photos';
@@ -47,24 +47,16 @@ export default function ProgressScreen() {
   }, [workouts, weights, measurements, photos, profile]);
 
   const act = useMemo(() => activitySummary(activities, dailyLogs), [activities, dailyLogs]);
-  const nut = useMemo(() => nutritionSummary(dailyLogs), [dailyLogs]);
-
-  const Link = ({ icon, title, to }: { icon: keyof typeof Ionicons.glyphMap; title: string; to: keyof RootStackParamList }) => (
-    <Pressable onPress={() => nav.navigate(to as never)} style={styles.link}>
-      <Ionicons name={icon} size={22} color={colors.primary} />
-      <Text style={styles.linkText}>{title}</Text>
-    </Pressable>
-  );
 
   if (loading)
     return (
-      <ScreenContainer title="Progresso">
+      <ScreenContainer title="Evolução">
         <ActivityIndicator color={colors.primary} />
       </ScreenContainer>
     );
 
   return (
-    <ScreenContainer title="Progresso">
+    <ScreenContainer title="Evolução">
       <Tutorial
         id="progress"
         steps={[
@@ -79,14 +71,7 @@ export default function ProgressScreen() {
           <Kpi label="PRs em 30d" value={String(d.prs30)} />
         </View>
 
-        <Pressable onPress={() => nav.navigate('Calendar')} style={styles.calLink}>
-          <Ionicons name="calendar-outline" size={24} color={colors.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.calTitle}>Frequência</Text>
-            <Text style={styles.calHint}>Calendário mensal de treinos e presença</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
+        <ListRow icon="sparkles-outline" title="Análise com IA" detail="Análise completa e resumo semanal" onPress={() => nav.navigate('Analysis')} style={{ marginTop: spacing.md }} />
 
         <Text style={styles.section}>Volume semanal</Text>
         <View style={styles.card}>
@@ -154,23 +139,6 @@ export default function ProgressScreen() {
           )}
         </Pressable>
 
-        <Text style={styles.section}>Alimentação</Text>
-        <Pressable onPress={() => nav.navigate('Nutrition')} style={[styles.card, styles.row]}>
-          <Kpi label="Kcal (média 7d)" value={nut.kcalAvg === null ? '—' : nut.kcalAvg.toLocaleString('pt-BR')} flat />
-          <Kpi label="Proteína g (7d)" value={nut.proteinAvg === null ? '—' : String(nut.proteinAvg)} flat />
-        </Pressable>
-
-        <Text style={styles.section}>Registrar</Text>
-        <View style={styles.links}>
-          <Link icon="scale-outline" title="Peso" to="Weight" />
-          <Link icon="resize-outline" title="Medidas" to="Measurements" />
-          <Link icon="camera-outline" title="Fotos" to="Photos" />
-        </View>
-        <View style={[styles.links, { marginTop: spacing.sm }]}>
-          <Link icon="checkbox-outline" title="Check-in" to="Checkin" />
-          <Link icon="restaurant-outline" title="Alimentação" to="Nutrition" />
-          <Link icon="calendar-outline" title="Calendário" to="Calendar" />
-        </View>
         <View style={{ height: spacing.xl }} />
       </ScrollView>
     </ScreenContainer>

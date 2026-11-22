@@ -129,7 +129,7 @@ export default function BalanceScreen() {
           <Text style={styles.hint}>
             O cálculo usa a taxa metabólica basal (Mifflin-St Jeor). Falta: {missing.join(', ')}. Sem esses dados o app não mostra números.
           </Text>
-          <Button title="Abrir perfil" onPress={() => nav.navigate('Tabs', { screen: 'Profile' })} />
+          <Button title="Abrir perfil" onPress={() => nav.navigate('Profile')} />
         </View>
       </ScrollView>
     );

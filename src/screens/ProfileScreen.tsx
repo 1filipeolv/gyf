@@ -121,7 +121,7 @@ export default function ProfileScreen() {
     ]);
 
   return (
-    <ScreenContainer title="Perfil">
+    <ScreenContainer title="Perfil" stack>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>

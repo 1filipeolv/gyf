@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenContainer from '../components/ScreenContainer';
 import Tutorial from '../components/Tutorial';
 import Input from '../components/Input';
+import ListRow from '../components/ListRow';
 import Button from '../components/Button';
 import ExerciseCard from '../components/ExerciseCard';
 import ExercisePickerModal from '../components/ExercisePickerModal';
@@ -127,11 +128,11 @@ export default function WorkoutScreen() {
                 }}
               />
               <View style={{ height: spacing.sm }} />
-              <Button title="Gerenciar rotinas" onPress={() => nav.navigate('Routines')} variant="ghost" />
-              <View style={{ height: spacing.sm }} />
-              <Button title="Biblioteca de exercícios" onPress={() => nav.navigate('Library')} variant="ghost" />
-              <View style={{ height: spacing.sm }} />
-              <Button title="Histórico de treinos" onPress={() => nav.navigate('Tabs', { screen: 'History' })} variant="ghost" />
+              <View style={{ height: spacing.md }} />
+              <ListRow icon="list-outline" title="Meus treinos" detail="Criar e editar suas rotinas" onPress={() => nav.navigate('Routines')} />
+              <ListRow icon="calendar-outline" title="Calendário" detail="Presença e sequência de treinos" onPress={() => nav.navigate('Calendar')} />
+              <ListRow icon="time-outline" title="Histórico de treinos" detail="Todos os treinos salvos" onPress={() => nav.navigate('History')} />
+              <ListRow icon="barbell-outline" title="Exercícios" detail="Biblioteca e exercícios seus" onPress={() => nav.navigate('Library')} />
             </View>
           )}
           <View style={{ height: spacing.xl }} />

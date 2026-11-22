@@ -1,13 +1,11 @@
 import { Analysis, Routine, Workout } from '../types';
 
 export type TabParamList = {
-  Today: undefined;
-  More: undefined;
   Workout: undefined;
-  History: undefined;
-  Progress: undefined;
-  Analysis: undefined;
-  Profile: undefined;
+  FoodHome: undefined;
+  BodyHome: undefined;
+  Evolution: undefined;
+  More: undefined;
 };
 
 export type RootStackParamList = {
@@ -27,7 +25,9 @@ export type RootStackParamList = {
   Nutrition: undefined;
   Water: undefined;
   Balance: undefined;
-  MoreRecords: undefined;
+  History: undefined;
+  Analysis: undefined;
+  Profile: undefined;
   Checkin: undefined;
   RealExpenditure: undefined;
   AnalysisHistory: undefined;

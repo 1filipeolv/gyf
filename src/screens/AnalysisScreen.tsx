@@ -99,7 +99,7 @@ export default function AnalysisScreen() {
   };
 
   return (
-    <ScreenContainer title="Análise">
+    <ScreenContainer title="Análise" stack>
       <ScrollView showsVerticalScrollIndicator={false}>
         {loadingLast || dash.loading ? (
           <View style={styles.center}>
