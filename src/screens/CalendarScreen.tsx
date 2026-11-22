@@ -1,4 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { listPlans } from '../services/plans';
+import { planTarget } from '../utils/plan';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -86,15 +88,16 @@ export default function CalendarScreen() {
     if (!user) return;
     try {
       const from = addDays(today, -RECENT_DAYS);
-      const [w, a, c, p, kg] = await Promise.all([
+      const [w, a, c, p, kg, plans] = await Promise.all([
         listByDateRange<Workout>(user.uid, 'workouts', from, today),
         listAttendance(user.uid, from, today),
         listActivitiesRange(user.uid, from, today),
         getProfile(user.uid),
         getLatestWeightKg(user.uid),
+        listPlans(user.uid).catch(() => []),
       ]);
       setRecentActive(new Set([...w.map((x) => x.date), ...a.map((x) => x.date), ...c.map((x) => x.date)]));
-      setTarget(p?.weeklyFrequencyTarget ?? 3);
+      setTarget(planTarget(plans) ?? p?.weeklyFrequencyTarget ?? 3);
       setWeightKg(kg);
     } catch {}
   }, [user, today]);

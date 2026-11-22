@@ -27,6 +27,8 @@ import ActivitiesScreen from '../screens/ActivitiesScreen';
 import DailyLogScreen from '../screens/DailyLogScreen';
 import NutritionScreen from '../screens/NutritionScreen';
 import WaterScreen from '../screens/WaterScreen';
+import PlansScreen from '../screens/PlansScreen';
+import PlanEditScreen from '../screens/PlanEditScreen';
 import HistoryScreen from '../screens/HistoryScreen';
 import AnalysisScreen from '../screens/AnalysisScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -94,6 +96,8 @@ export default function RootNavigator() {
           <Stack.Screen name="DailyLog" component={DailyLogScreen} options={{ headerShown: true, title: 'Passos e sono' }} />
           <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ headerShown: true, title: 'Calorias do dia' }} />
           <Stack.Screen name="Water" component={WaterScreen} options={{ headerShown: true, title: 'Água' }} />
+          <Stack.Screen name="Plans" component={PlansScreen} options={{ headerShown: true, title: 'Meus planos' }} />
+          <Stack.Screen name="PlanEdit" component={PlanEditScreen} options={{ headerShown: true, title: 'Editar plano' }} />
           <Stack.Screen name="History" component={HistoryScreen} options={{ headerShown: true, title: 'Histórico de treinos' }} />
           <Stack.Screen name="Analysis" component={AnalysisScreen} options={{ headerShown: true, title: 'Análise com IA' }} />
           <Stack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: true, title: 'Perfil' }} />

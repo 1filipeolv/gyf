@@ -1,4 +1,4 @@
-import { Analysis, Routine, Workout } from '../types';
+import { Analysis, Plan, Routine, Workout } from '../types';
 
 export type TabParamList = {
   Workout: undefined;
@@ -11,7 +11,9 @@ export type TabParamList = {
 export type RootStackParamList = {
   Tabs: { screen?: keyof TabParamList } | undefined;
   Routines: undefined;
-  RoutineEdit: { routine?: Routine };
+  RoutineEdit: { routine?: Routine; planId?: string };
+  Plans: undefined;
+  PlanEdit: { plan?: Plan } | undefined;
   Library: undefined;
   WorkoutDetail: { workout: Workout };
   Weight: undefined;

@@ -16,6 +16,7 @@ import { formatDateBR, toDateKey } from '../utils/date';
 const COLLECTIONS: CollectionName[] = [
   'exercises',
   'routines',
+  'plans',
   'workouts',
   'bodyWeights',
   'measurements',

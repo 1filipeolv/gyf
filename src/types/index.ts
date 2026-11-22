@@ -143,6 +143,12 @@ export type Routine = Timestamped & {
   weekdays?: number[];
 };
 
+export type Plan = Timestamped & {
+  name: string;
+  active: boolean;
+  routineIds: string[];
+};
+
 export type BodyWeight = Timestamped & {
   date: string;
   loggedAt?: number;

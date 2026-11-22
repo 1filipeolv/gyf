@@ -23,14 +23,14 @@ const sign = (v: number) => (v > 0 ? '+' : '');
 
 export default function ProgressScreen() {
   const nav = useNavigation<Nav>();
-  const { profile, workouts, weights, measurements, photos, activities, dailyLogs, loading } = useDashboard();
+  const { profile, workouts, weights, measurements, photos, activities, dailyLogs, planTarget, loading } = useDashboard();
 
   const d = useMemo(() => {
     const vol = weeklyVolume(workouts, 8);
     const today = toDateKey();
     const last30 = workouts.filter((w) => w.date >= addDays(today, -29));
     const prs30 = last30.reduce((a, w) => a + countPRs(w), 0);
-    const target = profile?.weeklyFrequencyTarget ?? 3;
+    const target = planTarget ?? profile?.weeklyFrequencyTarget ?? 3;
     const front = photos.filter((p) => p.angle === 'front');
     return {
       vol,
@@ -44,7 +44,7 @@ export default function ProgressScreen() {
       after: front.length > 1 ? front[front.length - 1] : undefined,
       lastWorkout: workouts[0],
     };
-  }, [workouts, weights, measurements, photos, profile]);
+  }, [workouts, weights, measurements, photos, profile, planTarget]);
 
   const act = useMemo(() => activitySummary(activities, dailyLogs), [activities, dailyLogs]);
 

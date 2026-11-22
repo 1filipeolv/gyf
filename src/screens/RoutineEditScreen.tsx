@@ -7,6 +7,7 @@ import Button from '../components/Button';
 import ExercisePickerModal from '../components/ExercisePickerModal';
 import { useAuth } from '../contexts/AuthContext';
 import { removeRoutine, saveRoutine } from '../services/routines';
+import { appendRoutinesToPlan, dropRoutineFromPlans } from '../services/plans';
 import { Exercise, RoutineExercise } from '../types';
 import { RootStackParamList } from '../navigation/types';
 import { MUSCLE_LABELS } from '../constants/muscles';
@@ -47,6 +48,7 @@ function Stepper({
 export default function RoutineEditScreen({ route, navigation }: Props) {
   const { user } = useAuth();
   const routine = route.params?.routine;
+  const planId = route.params?.planId;
   const [name, setName] = useState(routine?.name ?? '');
   const [items, setItems] = useState<RoutineExercise[]>(
     routine ? [...routine.exercises].sort((a, b) => a.order - b.order) : []
@@ -88,13 +90,14 @@ export default function RoutineEditScreen({ route, navigation }: Props) {
     if (!items.length) return Alert.alert('Adicione ao menos um exercício.');
     setSaving(true);
     try {
-      await saveRoutine(user.uid, {
+      const savedId = await saveRoutine(user.uid, {
         id: routine?.id,
         createdAt: routine?.createdAt,
         name: name.trim(),
         weekdays: [...weekdays].sort(),
         exercises: items.map((e, i) => ({ ...e, order: i })),
       });
+      if (planId && !routine) await appendRoutinesToPlan(user.uid, planId, [savedId]);
       navigation.goBack();
     } catch {
       Alert.alert('Erro', 'Não foi possível salvar.');
@@ -111,6 +114,7 @@ export default function RoutineEditScreen({ route, navigation }: Props) {
         onPress: async () => {
           if (!user || !routine) return;
           await removeRoutine(user.uid, routine.id);
+          await dropRoutineFromPlans(user.uid, routine.id).catch(() => {});
           navigation.goBack();
         },
       },

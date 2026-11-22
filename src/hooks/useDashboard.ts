@@ -8,6 +8,8 @@ import { listMeasurements } from '../services/measurements';
 import { listPhotos } from '../services/photos';
 import { listActivitiesRange } from '../services/activities';
 import { listDailyLogs } from '../services/dailyLogs';
+import { listPlans } from '../services/plans';
+import { planTarget } from '../utils/plan';
 import { addDays, toDateKey } from '../utils/date';
 import { Activity, BodyWeight, DailyLog, Measurement, ProgressPhoto, UserProfile, Workout } from '../types';
 
@@ -19,9 +21,10 @@ export type DashData = {
   photos: ProgressPhoto[];
   activities: Activity[];
   dailyLogs: DailyLog[];
+  planTarget: number | null;
 };
 
-const empty: DashData = { profile: null, workouts: [], weights: [], measurements: [], photos: [], activities: [], dailyLogs: [] };
+const empty: DashData = { profile: null, workouts: [], weights: [], measurements: [], photos: [], activities: [], dailyLogs: [], planTarget: null };
 
 export function useDashboard() {
   const { user } = useAuth();
@@ -33,7 +36,7 @@ export function useDashboard() {
     try {
       const today = toDateKey();
       const from = addDays(today, -90);
-      const [profile, workouts, weights, measurements, photos, activities, dailyLogs] = await Promise.all([
+      const [profile, workouts, weights, measurements, photos, activities, dailyLogs, plans] = await Promise.all([
         getProfile(user.uid),
         listWorkouts(user.uid),
         listWeights(user.uid),
@@ -41,8 +44,9 @@ export function useDashboard() {
         listPhotos(user.uid),
         listActivitiesRange(user.uid, from, today),
         listDailyLogs(user.uid, from, today),
+        listPlans(user.uid).catch(() => []),
       ]);
-      setData({ profile, workouts, weights, measurements, photos, activities, dailyLogs });
+      setData({ profile, workouts, weights, measurements, photos, activities, dailyLogs, planTarget: planTarget(plans) });
     } catch {
     } finally {
       setLoading(false);

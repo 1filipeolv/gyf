@@ -17,6 +17,7 @@ import { NewDoc, Timestamped, UserProfile } from '../types';
 export type CollectionName =
   | 'exercises'
   | 'routines'
+  | 'plans'
   | 'workouts'
   | 'bodyWeights'
   | 'measurements'
