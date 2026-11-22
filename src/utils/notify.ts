@@ -108,7 +108,7 @@ export const scheduleFoodReminder = (hour: number) =>
     await Notifications.cancelScheduledNotificationAsync(FOOD_ID).catch(() => {});
     await Notifications.scheduleNotificationAsync({
       identifier: FOOD_ID,
-      content: { title: 'Alimentação do dia', body: 'Registre as kcal e os macros de hoje.' },
+      content: { title: 'Alimentação do dia', body: 'Registre as calorias de hoje.' },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DAILY,
         hour,

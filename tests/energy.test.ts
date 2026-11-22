@@ -48,7 +48,7 @@ check('status pendente', fd(undefined).status === 'pending');
 check('status ok ate +5%', fd(2100).status === 'ok' && fd(2101).status === 'over');
 check('atrasado', fd(1900, '2026-11-17', new Date(2026, 10, 18, 9).getTime()).late && !fd(1900, today, new Date(2026, 10, 19, 9).getTime()).late);
 check('semana comeca segunda', weekStartKey('2026-11-19') === '2026-11-16' && weekStartKey('2026-11-22') === '2026-11-16');
-const pb = periodBalance([{ date: '2026-11-17', kcal: 2300 }, { date: '2026-11-18', kcal: 1800 }] as never[], '2026-11-16', '2026-11-19', 2000);
+const pb = periodBalance([{ date: '2026-11-17', kcal: 2300 }, { date: '2026-11-18', kcal: 1800 }] as never[], '2026-11-16', '2026-11-19', 2000, '2026-11-19');
 check('saldo da semana', pb.saldo === 100 && pb.excess === 300 && pb.logged === 2 && pb.pendingPast === 1);
 
 if (fails) throw new Error(`${fails} falhas`);

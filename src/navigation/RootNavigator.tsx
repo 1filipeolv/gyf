@@ -94,7 +94,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerShown: true, title: 'Calendário' }} />
           <Stack.Screen name="Activities" component={ActivitiesScreen} options={{ headerShown: true, title: 'Atividades extras' }} />
           <Stack.Screen name="DailyLog" component={DailyLogScreen} options={{ headerShown: true, title: 'Passos e sono' }} />
-          <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ headerShown: true, title: 'Calorias do dia' }} />
+          <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ headerShown: true, title: 'Gráficos de alimentação' }} />
           <Stack.Screen name="Water" component={WaterScreen} options={{ headerShown: true, title: 'Água' }} />
           <Stack.Screen name="Plans" component={PlansScreen} options={{ headerShown: true, title: 'Meus planos' }} />
           <Stack.Screen name="PlanEdit" component={PlanEditScreen} options={{ headerShown: true, title: 'Editar plano' }} />

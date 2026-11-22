@@ -158,8 +158,8 @@ export default function BalanceScreen() {
               Faixa de incerteza: {signed(todayE.balance - todayE.band)} a {signed(todayE.balance + todayE.band)} kcal.
             </Text>
           ) : (
-            <Pressable onPress={() => nav.navigate('Nutrition')}>
-              <Text style={styles.link}>Sem alimentação hoje. Registrar kcal e macros</Text>
+            <Pressable onPress={() => nav.navigate('Tabs', { screen: 'FoodHome' })}>
+              <Text style={styles.link}>Sem alimentação hoje. Lançar as calorias</Text>
             </Pressable>
           )}
           <Text style={styles.hint}>
