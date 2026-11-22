@@ -44,10 +44,10 @@ export default function RestTimer() {
   const bg =
     phase === 'over'
       ? blink
-        ? 'rgba(255,69,58,0.22)'
-        : 'rgba(52,199,89,0.22)'
+        ? 'rgba(248,113,113,0.22)'
+        : 'rgba(52,211,153,0.22)'
       : phase === 'warn'
-        ? 'rgba(255,214,10,0.12)'
+        ? 'rgba(251,191,36,0.14)'
         : colors.card;
 
   return (

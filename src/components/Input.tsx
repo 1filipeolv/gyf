@@ -1,17 +1,29 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import { colors, radius, spacing } from '../theme';
+import React, { useState } from 'react';
+import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+import { colors, radius, spacing, touch } from '../theme';
+import Text from './Text';
 
 type Props = TextInputProps & { label: string };
 
-export default function Input({ label, style, ...rest }: Props) {
+export default function Input({ label, style, onFocus, onBlur, ...rest }: Props) {
+  const [focus, setFocus] = useState(false);
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <Text variant="label" tone="muted" style={styles.label}>
+        {label}
+      </Text>
       <TextInput
         placeholderTextColor={colors.muted}
-        style={[styles.input, style]}
+        style={[styles.input, focus && styles.focus, style]}
         autoCapitalize="none"
+        onFocus={(e) => {
+          setFocus(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocus(false);
+          onBlur?.(e);
+        }}
         {...rest}
       />
     </View>
@@ -20,7 +32,7 @@ export default function Input({ label, style, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.md },
-  label: { color: colors.muted, fontSize: 13, marginBottom: spacing.xs },
+  label: { marginBottom: spacing.xs },
   input: {
     backgroundColor: colors.card,
     borderColor: colors.border,
@@ -28,7 +40,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     color: colors.text,
     paddingHorizontal: spacing.md,
-    height: 52,
+    height: touch.min,
     fontSize: 16,
   },
+  focus: { borderColor: colors.primary },
 });

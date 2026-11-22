@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     marginBottom: 2,
   },
-  done: { backgroundColor: 'rgba(52,199,89,0.12)' },
+  done: { backgroundColor: 'rgba(52,211,153,0.14)' },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 6, minHeight: 28 },
   idx: { color: colors.text, fontWeight: '700', fontSize: 13 },
   prev: { color: colors.muted, fontSize: 13, flex: 1 },
