@@ -28,7 +28,7 @@ export type RootStackParamList = {
   Water: undefined;
   Balance: undefined;
   History: undefined;
-  Analysis: undefined;
+  Analysis: { run?: 'weekly' } | undefined;
   Profile: undefined;
   Checkin: undefined;
   RealExpenditure: undefined;

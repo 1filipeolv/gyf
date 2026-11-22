@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../components/ScreenContainer';
 import Button from '../components/Button';
@@ -38,7 +38,7 @@ function Check({ ok, label, hint }: { ok: boolean; label: string; hint: string }
   );
 }
 
-export default function AnalysisScreen() {
+export default function AnalysisScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Analysis'>) {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { user } = useAuth();
   const dash = useDashboard();
@@ -98,6 +98,14 @@ export default function AnalysisScreen() {
     }
   };
 
+  const autoRun = route.params?.run;
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoRun || started.current || loadingLast || dash.loading) return;
+    started.current = true;
+    generate(autoRun);
+  }, [autoRun, loadingLast, dash.loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <ScreenContainer title="Análise" stack>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -116,7 +124,7 @@ export default function AnalysisScreen() {
                 </Text>
                 <View style={{ marginTop: spacing.sm }}>
                   <Check ok={hasWorkouts} label="Treinos" hint="Registre ao menos um treino" />
-                  <Check ok={hasWeights} label="Peso corporal" hint="Registre seu peso na aba Progresso" />
+                  <Check ok={hasWeights} label="Peso corporal" hint="Registre seu peso na aba Corpo" />
                   <Check ok={hasMeasures} label="Medições" hint="Opcional: registre medidas corporais" />
                   <Check ok={hasPhotos} label="Fotos de progresso" hint="Opcional: adicione fotos de frente, lado e costas" />
                   <Check

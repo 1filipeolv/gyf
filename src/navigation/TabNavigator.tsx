@@ -7,7 +7,7 @@ import { TabParamList } from './types';
 import WorkoutScreen from '../screens/WorkoutScreen';
 import FoodHomeScreen from '../screens/FoodHomeScreen';
 import BodyHomeScreen from '../screens/BodyHomeScreen';
-import ProgressScreen from '../screens/ProgressScreen';
+import EvolutionScreen from '../screens/EvolutionScreen';
 import MoreScreen from '../screens/MoreScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -55,7 +55,7 @@ export default function TabNavigator() {
       <Tab.Screen name="Workout" component={WorkoutScreen} />
       <Tab.Screen name="FoodHome" component={FoodHomeScreen} />
       <Tab.Screen name="BodyHome" component={BodyHomeScreen} />
-      <Tab.Screen name="Evolution" component={ProgressScreen} />
+      <Tab.Screen name="Evolution" component={EvolutionScreen} />
       <Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );

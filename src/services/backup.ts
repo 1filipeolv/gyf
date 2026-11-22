@@ -164,6 +164,11 @@ export async function exportCsv(uid: string, kind: CsvKind) {
   await share(uri, 'text/csv', 'Exportar CSV');
 }
 
+export async function shareCsv(name: string, csv: string) {
+  const uri = await writeText(`gymapp-${name}-${toDateKey()}.csv`, csv);
+  await share(uri, 'text/csv', 'Exportar CSV');
+}
+
 export async function exportBackupZip(uid: string): Promise<{ photos: number; missing: number }> {
   const data = await collect(uid);
   const files: Record<string, Uint8Array> = { 'data.json': strToU8(JSON.stringify(data)) };

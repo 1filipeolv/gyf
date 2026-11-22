@@ -84,7 +84,7 @@ export default function ActivityFormModal({ visible, uid, weightKg, editing, onC
     let source: 'estimated' | 'manual' = 'manual';
     if (!(manualKcal > 0)) {
       if (!weightKg)
-        return Alert.alert('Sem peso registrado', 'Registre seu peso em Progresso > Peso ou informe as kcal manualmente.');
+        return Alert.alert('Sem peso registrado', 'Registre seu peso em Corpo > Peso ou informe as kcal manualmente.');
       finalKcal = estimateKcal(type, durationMin, distanceKm || undefined, weightKg);
       source = 'estimated';
     }
