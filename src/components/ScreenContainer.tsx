@@ -3,11 +3,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '../theme';
 
-type Props = { title: string; children?: React.ReactNode };
+type Props = { title: string; children?: React.ReactNode; bottomInset?: boolean };
 
-export default function ScreenContainer({ title, children }: Props) {
+export default function ScreenContainer({ title, children, bottomInset = false }: Props) {
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={bottomInset ? ['top', 'bottom'] : ['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
       </View>

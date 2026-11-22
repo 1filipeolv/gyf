@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors } from '../theme';
 import { refreshWaterReminders } from '../utils/water';
@@ -48,6 +49,7 @@ const theme = {
 
 export default function RootNavigator() {
   const { user, loading } = useAuth();
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (user) {
@@ -69,7 +71,12 @@ export default function RootNavigator() {
   return (
     <NavigationContainer theme={theme}>
       {user ? (
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Navigator
+          screenOptions={({ route }) => ({
+            headerShown: false,
+            contentStyle: route.name === 'Tabs' ? undefined : { paddingBottom: insets.bottom },
+          })}
+        >
           <Stack.Screen name="Tabs" component={TabNavigator} />
           <Stack.Screen name="Routines" component={RoutinesScreen} options={{ headerShown: true, title: 'Rotinas' }} />
           <Stack.Screen name="RoutineEdit" component={RoutineEditScreen} options={{ headerShown: true, title: 'Rotina' }} />

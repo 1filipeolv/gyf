@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Input from './Input';
 import Button from './Button';
 import Chips from './Chips';
@@ -20,6 +21,7 @@ const muscleOpts = MUSCLE_LIST.map((k) => ({ key: k, label: MUSCLE_LABELS[k] }))
 const equipOpts = EQUIPMENT_LIST.map((k) => ({ key: k, label: EQUIPMENT_LABELS[k] }));
 
 export default function ExerciseFormModal({ visible, initial, onClose, onSave }: Props) {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [muscle, setMuscle] = useState<MuscleGroup>('chest');
   const [equipment, setEquipment] = useState<Equipment>('barbell');
@@ -51,7 +53,7 @@ export default function ExerciseFormModal({ visible, initial, onClose, onSave }:
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet}>
+      <View style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]}>
         <Text style={styles.title}>{initial ? 'Editar exercício' : 'Novo exercício'}</Text>
         <Input label="Nome" value={name} onChangeText={setName} autoCapitalize="words" />
         <Text style={styles.label}>Grupo muscular</Text>
