@@ -69,7 +69,7 @@ export default function BalanceScreen() {
   const base = useMemo(() => {
     if (!todayE || !weightKg) return null;
     if (tdee.ok) return { value: tdee.value.tdee, source: 'gasto real aprendido' };
-    return { value: Math.max(Math.round(avgExp), Math.round(todayE.bmr * 1.2)), source: 'gasto estimado dos últimos 7 dias (mínimo TMB × 1,2)' };
+    return { value: Math.max(Math.round(avgExp), Math.round(todayE.bmr * 1.2)), source: 'gasto estimado dos últimos 7 dias (no mínimo 1,2 vez o gasto em repouso)' };
   }, [todayE, weightKg, tdee, avgExp]);
 
   const auto: Targets | null = useMemo(
@@ -127,7 +127,7 @@ export default function BalanceScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Complete o perfil para ver o balanço</Text>
           <Text style={styles.hint}>
-            O cálculo usa a taxa metabólica basal (Mifflin-St Jeor). Falta: {missing.join(', ')}. Sem esses dados o app não mostra números.
+            O cálculo parte do gasto do corpo em repouso (TMB). Falta: {missing.join(', ')}. Sem esses dados o app não mostra números.
           </Text>
           <Button title="Abrir perfil" onPress={() => nav.navigate('Profile')} />
         </View>
@@ -163,7 +163,7 @@ export default function BalanceScreen() {
             </Pressable>
           )}
           <Text style={styles.hint}>
-            Gasto = TMB {n0(todayE.bmr)} + treino {n0(todayE.workout)} + atividades {n0(todayE.activity)} + passos {n0(todayE.steps)}
+            Gasto = repouso (TMB) {n0(todayE.bmr)} + treino {n0(todayE.workout)} + atividades {n0(todayE.activity)} + passos {n0(todayE.steps)}
             {todayE.stepsCounted > 0 ? ` (${n0(todayE.stepsCounted)} passos, sem contar os já presentes nas atividades)` : ''}.
           </Text>
         </View>
@@ -208,7 +208,7 @@ export default function BalanceScreen() {
           )}
           <Text style={styles.hint}>
             Kcal: referência de {n0(base!.value)} kcal ({base!.source}) com {goalRule.label.toLowerCase()}
-            {auto.flooredToBmr ? '; limitada à TMB por segurança' : ''}.
+            {auto.flooredToBmr ? '; limitada ao gasto em repouso por segurança' : ''}.
           </Text>
           <Text style={styles.hint}>
             Proteína: {auto.proteinRangeG[0]} a {auto.proteinRangeG[1]} g/dia é a faixa para o seu objetivo; a meta automática fica em
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm },
   hint2: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   label: { color: colors.text, fontSize: 14, fontWeight: '700', marginTop: spacing.md, marginBottom: spacing.sm },
-  link: { color: colors.primary, fontSize: 13, fontWeight: '600', marginTop: spacing.sm, minHeight: 44, textAlignVertical: 'center' },
+  link: { color: colors.primaryLight, fontSize: 13, fontWeight: '600', marginTop: spacing.sm, minHeight: 56, textAlignVertical: 'center' },
   kpis: { flexDirection: 'row', gap: spacing.sm },
   kpi: { flex: 1, alignItems: 'center' },
   kpiValue: { color: colors.text, fontSize: 20, fontWeight: '800' },

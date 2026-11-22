@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { toast } from '../utils/toast';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -79,7 +80,7 @@ export default function PlanEditScreen({ route, navigation }: Props) {
       await persist(validIds);
       navigation.goBack();
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar o plano.');
+      toast.error('Não foi possível salvar o plano.');
       setSaving(false);
     }
   };
@@ -89,7 +90,7 @@ export default function PlanEditScreen({ route, navigation }: Props) {
       const id = await persist();
       if (id) navigation.navigate('RoutineEdit', { planId: id });
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar o plano.');
+      toast.error('Não foi possível salvar o plano.');
     }
   };
 
@@ -98,7 +99,7 @@ export default function PlanEditScreen({ route, navigation }: Props) {
       await persist();
       navigation.navigate('RoutineEdit', { routine: r });
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar o plano.');
+      toast.error('Não foi possível salvar o plano.');
     }
   };
 
@@ -127,7 +128,7 @@ export default function PlanEditScreen({ route, navigation }: Props) {
       await persist(next);
       setRoutines(await listRoutines(user.uid));
     } catch {
-      Alert.alert('Erro', 'Não foi possível criar os dias do plano.');
+      toast.error('Não foi possível criar os dias do plano.');
     }
   };
 

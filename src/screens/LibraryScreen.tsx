@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
   },
   name: { color: colors.text, fontSize: 16, fontWeight: '600' },
   meta: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  badge: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  badge: { color: colors.primaryLight, fontWeight: '700', fontSize: 12 },
 });

@@ -111,7 +111,7 @@ export default function HistoryScreen() {
               </View>
               {prs > 0 && (
                 <View style={styles.pr}>
-                  <Text style={styles.prText}>{prs} PR</Text>
+                  <Text style={styles.prText}>{prs} {prs === 1 ? 'recorde' : 'recordes'}</Text>
                 </View>
               )}
             </Pressable>

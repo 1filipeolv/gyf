@@ -130,13 +130,7 @@ export default function EvolutionScreen() {
 
   return (
     <ScreenContainer title="Evolução" subtitle="Semana a semana (segunda a domingo)">
-      <Tutorial
-        id="evolution"
-        steps={[
-          { title: 'Sua evolução em uma planilha', text: 'Cada linha é uma semana, de segunda a domingo. Traço (—) significa que não houve registro, e não zero.' },
-          { title: 'Toque numa semana', text: 'Abra o detalhe da semana. Use "Exportar CSV" para abrir a planilha no Excel e use a Análise com IA para um resumo.' },
-        ]}
-      />
+      <Tutorial id="evolution" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />
 
@@ -191,7 +185,7 @@ export default function EvolutionScreen() {
               </Card>
               <Card style={styles.dcard}>
                 <Text variant="caption" tone="muted">
-                  PRs em 30 dias
+                  Recordes em 30 dias
                 </Text>
                 <Text variant="title">{extras.prs30}</Text>
               </Card>
@@ -199,7 +193,7 @@ export default function EvolutionScreen() {
 
             <SectionTitle title="Planilha semanal" />
             <Text variant="caption" tone="muted" style={styles.range}>
-              Toque numa semana para ver o detalhe. Deslize para o lado para ver todas as colunas.
+              Toque numa semana para ver o detalhe. Deslize para o lado para ver todas as colunas. Saldo kcal: + passou da meta, − ficou abaixo.
             </Text>
             <WeekTable rows={table} goal={goal} onPressRow={setSel} />
 

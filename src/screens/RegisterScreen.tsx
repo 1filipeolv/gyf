@@ -44,7 +44,7 @@ export default function RegisterScreen({ navigation }: Props) {
       <Input label="Senha" value={password} onChangeText={setPassword} secureTextEntry />
       <Input label="Confirmar senha" value={confirm} onChangeText={setConfirm} secureTextEntry />
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <Button title="Cadastrar" onPress={submit} loading={loading} />
+      <Button title="Criar conta" onPress={submit} loading={loading} />
       <View style={styles.gap} />
       <Button title="Já tenho conta" onPress={() => navigation.goBack()} variant="ghost" />
     </AuthLayout>

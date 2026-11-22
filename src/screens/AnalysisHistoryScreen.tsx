@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { toast } from '../utils/toast';
 import EmptyState from '../components/EmptyState';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -40,7 +41,7 @@ export default function AnalysisHistoryScreen() {
             await removeAnalysis(user.uid, a.id);
             setItems((l) => l.filter((x) => x.id !== a.id));
           } catch {
-            Alert.alert('Erro', 'Não foi possível excluir.');
+            toast.error('Não foi possível excluir.');
           }
         },
       },

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from '../utils/toast';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,11 +34,11 @@ function Stepper({
     <View style={styles.stepper}>
       <Text style={styles.stepLabel}>{label}</Text>
       <View style={styles.stepRow}>
-        <Pressable onPress={() => onChange(Math.max(min, value - 1))} style={styles.stepBtn}>
+        <Pressable onPress={() => onChange(Math.max(min, value - 1))} hitSlop={10} style={styles.stepBtn}>
           <Text style={styles.stepBtnText}>−</Text>
         </Pressable>
         <Text style={styles.stepValue}>{value}</Text>
-        <Pressable onPress={() => onChange(Math.min(max, value + 1))} style={styles.stepBtn}>
+        <Pressable onPress={() => onChange(Math.min(max, value + 1))} hitSlop={10} style={styles.stepBtn}>
           <Text style={styles.stepBtnText}>+</Text>
         </Pressable>
       </View>
@@ -100,7 +101,7 @@ export default function RoutineEditScreen({ route, navigation }: Props) {
       if (planId && !routine) await appendRoutinesToPlan(user.uid, planId, [savedId]);
       navigation.goBack();
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar.');
+      toast.error('Não foi possível salvar.');
       setSaving(false);
     }
   };
@@ -214,11 +215,11 @@ const styles = StyleSheet.create({
   name: { color: colors.text, fontSize: 16, fontWeight: '700' },
   wdLabel: { color: colors.muted, fontSize: 13, marginBottom: spacing.sm },
   wdRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  wd: { flex: 1, height: 48, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  wd: { flex: 1, height: 56, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   wdOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   wdText: { color: colors.text, fontWeight: '700' },
   meta: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  icon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   steppers: { flexDirection: 'row', gap: spacing.sm },
   stepper: { flex: 1, alignItems: 'center' },
   stepLabel: { color: colors.muted, fontSize: 11, fontWeight: '600', marginBottom: 4 },
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
   stepBtnText: { color: colors.text, fontSize: 20, fontWeight: '700' },
   stepValue: { color: colors.text, fontSize: 17, fontWeight: '800', minWidth: 22, textAlign: 'center' },
   add: {
-    height: 52,
+    height: 56,
     borderRadius: radius.md,
     borderWidth: 1,
     borderStyle: 'dashed',
@@ -243,5 +244,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.lg,
   },
-  addText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
+  addText: { color: colors.primaryLight, fontWeight: '700', fontSize: 16 },
 });

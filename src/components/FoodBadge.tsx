@@ -8,7 +8,7 @@ import { colors, radius, spacing, tints } from '../theme';
 const look: Record<Kind, { fg: string; bg: string; border: string }> = {
   pending: { fg: colors.muted, bg: 'transparent', border: colors.border },
   ok: { fg: colors.success, bg: tints.success, border: colors.success },
-  late: { fg: colors.primary, bg: tints.primary, border: colors.primary },
+  late: { fg: colors.primaryLight, bg: tints.primary, border: colors.primary },
   over: { fg: colors.warning, bg: tints.warning, border: colors.warning },
 };
 

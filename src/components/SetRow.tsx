@@ -64,7 +64,7 @@ export default function SetRow({ exId, set, index, previous, planned, weightStep
           Anterior: {prevText(previous, bodyweight)}
         </Text>
         {!set.completed && planned && (
-          <Pressable onPress={asPlanned} style={styles.planned} hitSlop={6}>
+          <Pressable onPress={asPlanned} style={styles.planned} hitSlop={8}>
             <Ionicons name="flash" size={14} color={colors.text} />
             <Text style={styles.plannedText}>Como planejado</Text>
           </Pressable>
@@ -72,7 +72,7 @@ export default function SetRow({ exId, set, index, previous, planned, weightStep
         {set.completed && typeof set.restSec === 'number' && (
           <Text style={styles.rest}>desc. {set.restSec}s</Text>
         )}
-        <Pressable onPress={() => removeSet(exId, set.id)} hitSlop={10} style={styles.del}>
+        <Pressable onPress={() => removeSet(exId, set.id)} hitSlop={12} style={styles.del}>
           <Ionicons name="close" size={18} color={colors.muted} />
         </Pressable>
       </View>
@@ -153,15 +153,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
-    height: 32,
+    height: 40,
   },
   plannedText: { color: colors.text, fontSize: 12, fontWeight: '700' },
-  del: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  del: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   main: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   group: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   step: {
-    width: 40,
-    height: 56,
+    width: 44,
+    height: 60,
     borderRadius: radius.sm,
     backgroundColor: colors.border,
     alignItems: 'center',
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    height: 56,
+    height: 60,
     backgroundColor: colors.bg,
     borderColor: colors.border,
     borderWidth: 1,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   check: {
     width: 60,
-    height: 56,
+    height: 60,
     borderRadius: radius.sm,
     backgroundColor: colors.border,
     alignItems: 'center',

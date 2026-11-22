@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md },
   nav: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
-  navBtn: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  navBtn: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   date: { color: colors.text, fontSize: 22, fontWeight: '800' },
   dateHint: { color: colors.muted, fontSize: 12 },
   label: { color: colors.muted, fontSize: 13, marginBottom: spacing.xs },
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   quality: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs },
   qBtn: {
     flex: 1,
-    height: 52,
+    height: 56,
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderWidth: 1,

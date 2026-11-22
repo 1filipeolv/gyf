@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -94,7 +94,7 @@ export default function CheckinScreen() {
       toast.success(late && !first ? 'Check-in salvo (atrasado)' : 'Check-in salvo');
       nav.goBack();
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar.');
+      toast.error('Não foi possível salvar.');
       setSaving(false);
     }
   };
@@ -111,15 +111,16 @@ export default function CheckinScreen() {
     </View>
   );
 
+  if (!ready)
+    return (
+      <View style={styles.wrap}>
+        <ActivityIndicator color={colors.primary} style={styles.loading} />
+      </View>
+    );
+
   return (
     <ScrollView style={styles.wrap} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Tutorial
-        id="checkin"
-        steps={[
-          { title: 'Check-in da semana', text: 'Todo domingo registre seu peso. As medidas são opcionais, mas ajudam muito nos gráficos e na análise.' },
-          { title: 'Sem pressão', text: 'Esqueceu? Faça na segunda ou depois: ele só fica marcado como atrasado. O app nunca trava.' },
-        ]}
-      />
+      <Tutorial id="checkin" />
       <Text variant="caption" tone="muted">
         Semana de {formatDateBR(sunday)} · Passo {step + 1} de 3
       </Text>
@@ -180,6 +181,7 @@ export default function CheckinScreen() {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md },
+  loading: { marginTop: spacing.xl },
   title: { marginBottom: spacing.sm },
   hint: { marginBottom: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },

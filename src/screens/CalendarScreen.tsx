@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md },
   nav: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
-  navBtn: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  navBtn: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   monthTitle: { flex: 1, textAlign: 'center', color: colors.text, fontSize: 20, fontWeight: '800' },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.sm },
   weekRow: { flexDirection: 'row' },
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     paddingVertical: spacing.xs,
   },
-  cell: { width: '14.2857%', height: 52, padding: 2 },
+  cell: { width: '14.2857%', height: 56, padding: 2 },
   cellInner: {
     flex: 1,
     borderRadius: radius.sm,

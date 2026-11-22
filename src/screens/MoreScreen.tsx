@@ -7,6 +7,7 @@ import ListRow from '../components/ListRow';
 import CheckinBanner from '../components/CheckinBanner';
 import CheckinReminderCard from '../components/CheckinReminderCard';
 import SectionTitle from '../components/SectionTitle';
+import Tutorial from '../components/Tutorial';
 import { RootStackParamList } from '../navigation/types';
 import { resetTutorials } from '../utils/tutorial';
 import { toast } from '../utils/toast';
@@ -16,6 +17,7 @@ export default function MoreScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
     <ScreenContainer title="Mais">
+      <Tutorial id="more" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />
         <SectionTitle title="Registros extras" />

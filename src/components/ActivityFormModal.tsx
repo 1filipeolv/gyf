@@ -151,7 +151,7 @@ export default function ActivityFormModal({ visible, uid, weightKg, editing, onC
                         : 'Sem peso registrado: informe as kcal ou registre seu peso.'}
                   </Text>
                   <Text style={styles.previewHint}>
-                    Estimativa por MET e peso ({weightKg ? `${weightKg} kg` : 'sem peso'}). Não é medição.
+                    Estimativa pela intensidade da atividade (MET) e pelo seu peso ({weightKg ? `${weightKg} kg` : 'sem peso'}). Não é medição.
                   </Text>
                 </>
               ) : (

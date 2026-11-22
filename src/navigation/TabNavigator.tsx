@@ -35,7 +35,7 @@ export default function TabNavigator() {
       initialRouteName="Workout"
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryLight,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelPosition: 'below-icon',
         tabBarStyle: {

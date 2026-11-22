@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import EmptyState from '../components/EmptyState';
 import { toast } from '../utils/toast';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -146,7 +147,7 @@ export default function MeasurementsScreen() {
           <Text style={styles.rowMeta}>{Object.keys(m.values).length} medidas</Text>
         </Pressable>
       ))}
-      {!list.length && <Text style={styles.empty}>Nenhuma medição registrada.</Text>}
+      {!list.length && <EmptyState icon="resize-outline" title="Nenhuma medida ainda" hint="Preencha acima ou faça o check-in da semana na aba Corpo." />}
       <Text style={styles.hint}>Toque para editar · segure para excluir</Text>
       <View style={{ height: spacing.xl }} />
     </ScrollView>

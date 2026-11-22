@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -105,7 +105,6 @@ export default function FoodHomeScreen() {
     if (m.carbG !== null) (setCarb(str(m.carbG)), setMore(true), n++);
     if (m.fatG !== null) (setFat(str(m.fatG)), setMore(true), n++);
     if (n === 0) return toast.info('Não encontrei números no texto');
-    haptic.success();
     toast.success(`${n} de 4 valores preenchidos. Confira antes de salvar`);
     setPaste('');
     setPasteOpen(false);
@@ -137,6 +136,13 @@ export default function FoodHomeScreen() {
     }
   };
 
+  if (dash.loading)
+    return (
+      <ScreenContainer title="Alimentação" subtitle={formatDateBR(today)}>
+        <ActivityIndicator color={colors.primary} />
+      </ScreenContainer>
+    );
+
   const ringProgress = tk && todayFd.kcal !== null ? todayFd.kcal / tk : 0;
   const todayBadge = foodBadge(todayFd);
   const todayLine =
@@ -152,13 +158,7 @@ export default function FoodHomeScreen() {
 
   return (
     <ScreenContainer title="Alimentação" subtitle={formatDateBR(today)}>
-      <Tutorial
-        id="food"
-        steps={[
-          { title: 'Só as calorias são obrigatórias', text: 'Lance a kcal total do dia. Proteína é recomendada; carbo, gordura e água são opcionais.' },
-          { title: 'Saldo e atrasos', text: 'Dia sem lançamento fica pendente. Se lançar depois do dia, ele aparece como atrasado, mas conta no saldo. Toque num dia da lista para lançar.' },
-        ]}
-      />
+      <Tutorial id="food" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <CheckinBanner />
         <Card variant="highlight">
@@ -201,7 +201,7 @@ export default function FoodHomeScreen() {
             text={
               week.logged === 0
                 ? 'Saldo da semana: ainda sem dias lançados.'
-                : `Saldo da semana: ${sg(week.saldo)} kcal (${week.logged} de 7 dias lançados)`
+                : `Saldo da semana: ${sg(week.saldo)} kcal (${week.logged} de 7 dias lançados). Saldo é quanto passou (+) ou faltou (−) da meta.`
             }
           />
         )}
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   protein: { marginTop: spacing.md },
   entryHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
   late: { marginBottom: spacing.md },
-  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
   row2: { flexDirection: 'row', gap: spacing.sm },
   gapText: { marginBottom: spacing.md },
   notes: { height: 80, paddingTop: spacing.sm, textAlignVertical: 'top' },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ScreenContainer from '../components/ScreenContainer';
@@ -7,19 +7,20 @@ import Card from '../components/Card';
 import CheckinBanner from '../components/CheckinBanner';
 import ListRow from '../components/ListRow';
 import SectionTitle from '../components/SectionTitle';
+import Tutorial from '../components/Tutorial';
 import Text from '../components/Text';
 import { useDashboard } from '../hooks/useDashboard';
 import { RootStackParamList } from '../navigation/types';
 import { weightSummary } from '../utils/dashboard';
 import { dayNumber, formatDateBR } from '../utils/date';
-import { spacing } from '../theme';
+import { colors, spacing } from '../theme';
 
 const f1 = (v: number) => v.toFixed(1).replace('.', ',');
 const sg = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${f1(Math.abs(v))}`;
 
 export default function BodyHomeScreen() {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { weights, measurements, photos } = useDashboard();
+  const { weights, measurements, photos, loading } = useDashboard();
   const ws = weightSummary(weights);
   const lastW = weights[weights.length - 1];
   const lastM = measurements[measurements.length - 1];
@@ -31,8 +32,16 @@ export default function BodyHomeScreen() {
       ? `Tendência: ${sg(ws.rate)} kg por semana`
       : 'Tendência aparece com 3 ou mais pesos';
 
+  if (loading)
+    return (
+      <ScreenContainer title="Corpo" subtitle="Peso, medidas e fotos">
+        <ActivityIndicator color={colors.primary} />
+      </ScreenContainer>
+    );
+
   return (
     <ScreenContainer title="Corpo" subtitle="Peso, medidas e fotos">
+      <Tutorial id="body" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />
 

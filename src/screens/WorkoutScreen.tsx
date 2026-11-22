@@ -46,7 +46,7 @@ export default function WorkoutScreen() {
       await finish();
       toast.success('Treino salvo');
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar o treino.');
+      toast.error('Não foi possível salvar o treino.');
     } finally {
       setSaving(false);
     }
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   statValue: { color: colors.text, fontSize: 18, fontWeight: '800' },
   statLabel: { color: colors.muted, fontSize: 11, marginTop: 2 },
   addEx: {
-    height: 52,
+    height: 60,
     borderRadius: radius.md,
     borderWidth: 1,
     borderStyle: 'dashed',
@@ -118,6 +118,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.lg,
   },
-  addExText: { color: colors.primary, fontWeight: '700', fontSize: 16 },
+  addExText: { color: colors.primaryLight, fontWeight: '700', fontSize: 16 },
   actions: { marginBottom: spacing.xl },
 });

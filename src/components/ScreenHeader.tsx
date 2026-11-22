@@ -40,5 +40,5 @@ export default function ScreenHeader({ title, subtitle, action }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   texts: { flex: 1 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 44 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 56 },
 });

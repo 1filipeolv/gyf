@@ -8,6 +8,7 @@ export const colors = {
   border: '#2A2A36',
   primary: '#7C5CFF',
   primaryDark: '#4A2FC0',
+  primaryLight: '#9C86FF',
   text: '#F5F5F7',
   muted: '#9A9AB0',
   success: '#34D399',

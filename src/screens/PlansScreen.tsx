@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { toast } from '../utils/toast';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Button from '../components/Button';
@@ -35,7 +36,7 @@ export default function PlansScreen({ navigation }: Props) {
       await setActivePlan(user.uid, plans, p.active ? null : p.id);
       load();
     } catch {
-      Alert.alert('Erro', 'Não foi possível atualizar o plano.');
+      toast.error('Não foi possível atualizar o plano.');
     }
   };
 

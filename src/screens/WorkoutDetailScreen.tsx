@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from '../utils/toast';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Button from '../components/Button';
@@ -31,7 +32,7 @@ export default function WorkoutDetailScreen({ route, navigation }: Props) {
             navigation.goBack();
           } catch {
             setBusy(false);
-            Alert.alert('Erro', 'Não foi possível excluir.');
+            toast.error('Não foi possível excluir.');
           }
         },
       },
@@ -63,10 +64,10 @@ export default function WorkoutDetailScreen({ route, navigation }: Props) {
                 {s.weightKg} kg × {s.reps}
                 {typeof s.restSec === 'number' ? `  ·  desc. ${formatDuration(s.restSec)}` : ''}
               </Text>
-              <Text style={styles.e1}>1RM ~{Math.round(est1RM(s.weightKg, s.reps))}</Text>
+              <Text style={styles.e1}>Máx. p/ 1 rep ~{Math.round(est1RM(s.weightKg, s.reps))} kg</Text>
               {s.isPR && (
                 <View style={styles.pr}>
-                  <Text style={styles.prText}>PR</Text>
+                  <Text style={styles.prText}>Recorde</Text>
                 </View>
               )}
             </View>

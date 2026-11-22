@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { toast } from '../utils/toast';
 import EmptyState from '../components/EmptyState';
 import { Alert, Dimensions, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -69,7 +70,7 @@ export default function PhotosScreen() {
       await savePhoto(user.uid, uri, date, angle, parseNum(kg) || undefined);
       await load();
     } catch {
-      Alert.alert('Erro', 'Não foi possível salvar a foto.');
+      toast.error('Não foi possível salvar a foto.');
     } finally {
       setBusy(false);
     }

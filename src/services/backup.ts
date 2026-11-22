@@ -106,7 +106,7 @@ export async function exportCsv(uid: string, kind: CsvKind) {
       )
     );
     csv = toCsv(
-      ['Data', 'Treino', 'Exercício', 'Músculo', 'Série', 'Tipo', 'Reps', 'Carga (kg)', 'RPE', 'Descanso (s)', 'Volume (kg)', 'PR'],
+      ['Data', 'Treino', 'Exercício', 'Músculo', 'Série', 'Tipo', 'Reps', 'Carga (kg)', 'Esforço (RPE 1-10)', 'Descanso (s)', 'Volume (kg)', 'Recorde'],
       rows
     );
     name = 'treinos';

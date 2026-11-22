@@ -8,5 +8,5 @@ export type TextTone = 'text' | 'muted' | 'primary' | 'success' | 'warning' | 'd
 type Props = TextProps & { variant?: TextVariant; tone?: TextTone };
 
 export default function Text({ variant = 'body', tone = 'text', style, ...rest }: Props) {
-  return <RNText {...rest} style={[typography[variant], { color: colors[tone] }, style]} />;
+  return <RNText {...rest} style={[typography[variant], { color: tone === 'primary' ? colors.primaryLight : colors[tone] }, style]} />;
 }

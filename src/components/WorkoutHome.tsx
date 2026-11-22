@@ -85,13 +85,7 @@ export default function WorkoutHome() {
 
   return (
     <ScreenContainer title="Treino" subtitle={plan && hasPlan ? plan.name : undefined}>
-      <Tutorial
-        id="workout"
-        steps={[
-          { title: 'Seu plano de treino', text: 'Crie um plano com os seus dias de treino. O app mostra qual é o de hoje e quantos você já fez na semana.' },
-          { title: 'Durante o treino', text: 'Marque cada série concluída. O descanso conta sozinho e a carga do último treino do mesmo dia aparece como referência.' },
-        ]}
-      />
+      <Tutorial id="workout" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <CheckinBanner />
         {hero ? (
@@ -234,6 +228,6 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center', marginTop: spacing.sm },
   hint: { marginVertical: spacing.sm },
   chips: { flexGrow: 0, marginBottom: spacing.sm },
-  link: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 48, marginTop: spacing.sm },
+  link: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 56, marginTop: spacing.sm },
   end: { height: spacing.xl },
 });

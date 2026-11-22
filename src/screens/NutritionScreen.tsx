@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import BarChart from '../components/BarChart';
 import Card from '../components/Card';
+import EmptyState from '../components/EmptyState';
 import Text from '../components/Text';
 import { useDashboard } from '../hooks/useDashboard';
 import { addDays, toDateKey } from '../utils/date';
@@ -25,6 +26,13 @@ export default function NutritionScreen() {
   );
   const kcalDays = series.filter((s) => s.kcal);
   const protDays = series.filter((s) => s.protein);
+
+  if (!kcalDays.length && !protDays.length)
+    return (
+      <View style={styles.wrap}>
+        <EmptyState icon="restaurant-outline" title="Sem lançamentos nos últimos 14 dias" hint="Lance as calorias do dia na aba Alimentação e os gráficos aparecem aqui." />
+      </View>
+    );
 
   return (
     <ScrollView style={styles.wrap} contentContainerStyle={styles.content}>
