@@ -5,7 +5,8 @@ import { listDocs, removeDoc, saveDoc } from './db';
 import { PhotoAngle, ProgressPhoto } from '../types';
 import { uid as rid } from '../utils/workout';
 
-const DIR = `${FileSystem.documentDirectory}photos/`;
+export const PHOTOS_DIR = `${FileSystem.documentDirectory}photos/`;
+const DIR = PHOTOS_DIR;
 
 async function ensureDir() {
   const info = await FileSystem.getInfoAsync(DIR);

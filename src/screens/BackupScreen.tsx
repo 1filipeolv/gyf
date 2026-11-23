@@ -5,7 +5,12 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useAuth } from '../contexts/AuthContext';
 import { useDashboard } from '../hooks/useDashboard';
 import { CsvKind, exportBackupZip, exportCsv, exportJson, restoreFrom } from '../services/backup';
+import ResetModal from '../components/ResetModal';
+import { setGate } from '../utils/onboardingGate';
 import { toast } from '../utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/types';
 import { colors, radius, spacing } from '../theme';
 
 type RowProps = {
@@ -34,6 +39,8 @@ export default function BackupScreen() {
   const { user } = useAuth();
   const dash = useDashboard();
   const [busy, setBusy] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const run = async (key: string, fn: () => Promise<void>) => {
     if (!user || busy) return;
@@ -128,6 +135,25 @@ export default function BackupScreen() {
       <Row icon="resize-outline" title="Medições (CSV)" hint="Uma coluna por local." busy={busy === 'measurements'} disabled={off} onPress={() => csv('measurements')} />
       <Row icon="walk-outline" title="Atividades (CSV)" hint="Corrida, natação, caminhada e bicicleta, com ritmo e kcal." busy={busy === 'activities'} disabled={off} onPress={() => csv('activities')} />
       <Row icon="moon-outline" title="Registro diário (CSV)" hint="Passos, sono, kcal, macros e água, um por dia." busy={busy === 'dailyLogs'} disabled={off} onPress={() => csv('dailyLogs')} />
+
+      <Text style={styles.section}>Recomeçar</Text>
+      <Row
+        icon="trash-outline"
+        title="Apagar tudo e recomeçar"
+        hint="Apaga todos os dados e fotos deste aparelho e da nuvem. A conta continua."
+        busy={false}
+        disabled={off}
+        onPress={() => setResetOpen(true)}
+      />
+      <ResetModal
+        visible={resetOpen}
+        onClose={() => setResetOpen(false)}
+        onDone={() => {
+          setResetOpen(false);
+          setGate('needed');
+          nav.reset({ index: 0, routes: [{ name: 'Onboarding' }] });
+        }}
+      />
     </ScrollView>
   );
 }

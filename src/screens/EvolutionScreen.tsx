@@ -14,6 +14,7 @@ import EmptyState from '../components/EmptyState';
 import EvoBlock from '../components/EvoBlock';
 import { BodyFatBody, CompareBody, FrequencyBody, MeasuresBody, MilestonesBody, PhotosBody, ProgressBody, StrengthBody, WeightBody } from '../components/EvoBlocks';
 import Input from '../components/Input';
+import ProgramBanner from '../components/ProgramBanner';
 import LineChart from '../components/LineChart';
 import ListRow from '../components/ListRow';
 import SectionTitle from '../components/SectionTitle';
@@ -32,6 +33,7 @@ import { streakWeeks } from '../utils/dashboard';
 import { weekSummary } from '../utils/balance';
 import { geminiText } from '../utils/geminiSummary';
 import { weeklyReading } from '../utils/weeklyReading';
+import { programState } from '../utils/onboarding';
 import { exerciseOptions, fatEstimate, fatLost, measureDiffs, milestones, strengthSeries, strengthSummary, weightProgress } from '../utils/progress';
 import { countPRs } from '../utils/stats';
 import { addDays, dayNumber, fromDateKey, toDateKey } from '../utils/date';
@@ -97,6 +99,8 @@ export default function EvolutionScreen() {
   const marks = useMemo(() => milestones({ weights, workouts, weeklyTarget, targetKg: profile?.targetWeightKg }), [weights, workouts, weeklyTarget, profile?.targetWeightKg]);
   const wk = useMemo(() => weekSummary(today, { profile, weights, workouts, activities, dailyLogs }), [profile, weights, workouts, activities, dailyLogs, today]);
   const firstPhoto = useMemo(() => photos.reduce((m, p) => (p.date < m ? p.date : m), '9999-12-31'), [photos]);
+  const dayOne = profile?.startDate ?? firstPhoto;
+  const prog = programState(profile?.startDate, today);
   const firstDate = useMemo(() => [...weights.map((w) => w.date), ...workouts.map((w) => w.date)].reduce((m, d) => (d < m ? d : m), today), [weights, workouts, today]);
   const table = useMemo(() => [...rows].reverse(), [rows]);
   const extras = useMemo(
@@ -198,10 +202,11 @@ export default function EvolutionScreen() {
     : [];
 
   return (
-    <ScreenContainer title="Evolução" subtitle="Semana a semana (segunda a domingo)" avatar>
+    <ScreenContainer title="Evolução" subtitle={prog && prog.state !== 'future' ? `Semana ${prog.week} do programa · segunda a domingo` : 'Semana a semana (segunda a domingo)'} avatar>
       <Tutorial id="evolution" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />
+        <ProgramBanner />
 
         <EvoBlock
           icon="flag-outline"
@@ -236,8 +241,8 @@ export default function EvolutionScreen() {
           {exSum ? <StrengthBody options={exOptions} selected={exSel} onSelect={setExId} series={exSeries} summary={exSum} /> : <Text variant="body" tone="muted">Nenhum exercício concluído ainda.</Text>}
         </EvoBlock>
 
-        <EvoBlock icon="camera-outline" title="Fotos" summary={photos.length ? `${photos.length} fotos · Dia 1 a Dia ${dayNumber(photos.reduce((m, p) => (p.date > m ? p.date : m), firstPhoto), firstPhoto)}` : 'Sem fotos ainda'}>
-          {photos.length ? <PhotosBody photos={photos} firstDate={firstPhoto} /> : <Text variant="body" tone="muted">Tire fotos na aba Corpo para comparar.</Text>}
+        <EvoBlock icon="camera-outline" title="Fotos" summary={photos.length ? `${photos.length} fotos · Dia 1 a Dia ${Math.max(1, dayNumber(photos.reduce((m, p) => (p.date > m ? p.date : m), firstPhoto), dayOne))}` : 'Sem fotos ainda'}>
+          {photos.length ? <PhotosBody photos={photos} firstDate={dayOne} /> : <Text variant="body" tone="muted">Tire fotos na aba Corpo para comparar.</Text>}
         </EvoBlock>
 
         <EvoBlock icon="calendar-outline" title="Frequência" summary={`${rows.length ? rows[rows.length - 1].trainDays : 0} de ${weeklyTarget} treinos nesta semana · ${extras.streak} semanas seguidas`}>

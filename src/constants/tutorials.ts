@@ -13,7 +13,7 @@ export const TUTORIALS = {
   ],
   body: [
     { title: 'Corpo: peso, medidas e fotos', text: 'Aqui ficam o seu peso, as suas medidas e as fotos de progresso, tudo num lugar só.' },
-    { title: 'Check-in de domingo', text: 'Uma vez por semana, de preferência no domingo, registre o peso. Só o peso é obrigatório. Medidas e foto são opcionais.' },
+    { title: 'Check-in de domingo', text: 'Uma vez por semana, de preferência no domingo, registre o peso. O peso é obrigatório. Pescoço e cintura são recomendados para estimar a gordura. Foto e as outras medidas são opcionais.' },
     { title: 'Sem pressão', text: 'Esqueceu? Faça quando puder: ele só fica marcado como atrasado e nada trava. As fotos formam uma linha do tempo (Dia 1, Dia 8...) só para você ver a evolução.' },
   ],
   evolution: [

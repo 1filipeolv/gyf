@@ -24,6 +24,7 @@ export type RootStackParamList = {
   Calendar: undefined;
   Activities: undefined;
   Reminders: undefined;
+  Onboarding: undefined;
   Nutrition: undefined;
   Water: undefined;
   Balance: undefined;

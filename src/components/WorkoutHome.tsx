@@ -8,6 +8,7 @@ import Banner from './Banner';
 import Button from './Button';
 import Card from './Card';
 import CheckinBanner from './CheckinBanner';
+import ProgramBanner from './ProgramBanner';
 import Chip from './Chip';
 import Input from './Input';
 import OtherActivityCard from './OtherActivityCard';
@@ -89,6 +90,7 @@ export default function WorkoutHome() {
       <Tutorial id="workout" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <CheckinBanner />
+        <ProgramBanner />
         {hero ? (
           <Card variant="highlight">
             <View style={styles.top}>

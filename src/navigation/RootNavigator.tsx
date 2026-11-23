@@ -35,6 +35,9 @@ import ProfileScreen from '../screens/ProfileScreen';
 import CheckinScreen from '../screens/CheckinScreen';
 import BalanceScreen from '../screens/BalanceScreen';
 import RealExpenditureScreen from '../screens/RealExpenditureScreen';
+import OnboardingScreen from '../screens/OnboardingScreen';
+import { evaluateGate } from '../services/onboarding';
+import { setGate, useGate } from '../utils/onboardingGate';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -55,14 +58,30 @@ export default function RootNavigator() {
   const { user, loading } = useAuth();
   const insets = useSafeAreaInsets();
 
+  const gate = useGate();
+
   useEffect(() => {
-    if (user) {
+    if (!user) {
+      setGate('loading');
+      return;
+    }
+    let alive = true;
+    evaluateGate(user.uid)
+      .then((g) => alive && setGate(g))
+      .catch(() => alive && setGate('done'));
+    return () => {
+      alive = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (user && gate === 'done') {
       refreshWaterReminders(user.uid).catch(() => {});
       initDefaultReminders().catch(() => {});
     }
-  }, [user]);
+  }, [user, gate]);
 
-  if (loading) {
+  if (loading || (user && gate === 'loading')) {
     return (
       <View
         style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}
@@ -76,12 +95,14 @@ export default function RootNavigator() {
     <NavigationContainer theme={theme}>
       {user ? (
         <Stack.Navigator
+          initialRouteName={gate === 'needed' ? 'Onboarding' : 'Tabs'}
           screenOptions={({ route }) => ({
             headerShown: false,
-            contentStyle: route.name === 'Tabs' ? undefined : { paddingBottom: insets.bottom },
+            contentStyle: route.name === 'Tabs' || route.name === 'Onboarding' ? undefined : { paddingBottom: insets.bottom },
           })}
         >
           <Stack.Screen name="Tabs" component={TabNavigator} />
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ gestureEnabled: false }} />
           <Stack.Screen name="Routines" component={RoutinesScreen} options={{ headerShown: true, title: 'Meus treinos' }} />
           <Stack.Screen name="RoutineEdit" component={RoutineEditScreen} options={{ headerShown: true, title: 'Editar treino' }} />
           <Stack.Screen name="Library" component={LibraryScreen} options={{ headerShown: true, title: 'Exercícios' }} />

@@ -78,6 +78,10 @@ export type UserProfile = {
   stepsGoal?: number;
   effortLevel?: EffortLevel;
   weeklyLossKg?: number;
+  onboardingDone?: boolean;
+  onboardingStep?: number;
+  startDate?: string;
+  photoPending?: boolean;
   createdAt: number;
   updatedAt: number;
 };

@@ -51,6 +51,8 @@ const cancelNow = async () => {
   await Notifications.cancelScheduledNotificationAsync(id);
 };
 
+export const cancelAllNotifications = () => enqueue(() => Notifications.cancelAllScheduledNotificationsAsync().catch(() => {}));
+
 export const cancelRestAlert = () => enqueue(cancelNow);
 
 export const scheduleRestAlert = (endsAt: number) =>

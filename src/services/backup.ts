@@ -40,6 +40,9 @@ const PROFILE_FIELDS: (keyof UserProfile)[] = [
   'targetWeightKg',
   'restTimerDefaultSec',
   'stepsGoal',
+  'onboardingDone',
+  'startDate',
+  'photoPending',
   'effortLevel',
   'weeklyLossKg',
 ];
@@ -225,6 +228,7 @@ export async function restoreFrom(uid: string, fileUri: string): Promise<Restore
     PROFILE_FIELDS.forEach((k) => {
       if (data.profile && data.profile[k] !== undefined) patch[k] = data.profile[k];
     });
+    if (patch.onboardingDone === undefined && ['workouts', 'bodyWeights', 'plans', 'measurements'].some((n) => ((data.collections as Record<string, unknown[]>)[n]?.length ?? 0) > 0)) patch.onboardingDone = true;
     if (Object.keys(patch).length) await updateProfile(uid, patch as Partial<UserProfile>);
   }
 
