@@ -1,5 +1,6 @@
 import { buildWeeks, compareLastWeeks, deltaTone, diff, evolutionCsv, EvolutionInput } from '../src/utils/evolution';
 import { DailyLog } from '../src/types';
+import { bestWeekStreak, comparePeriods, exerciseOptions, fatEstimate, fatLost, measureDiffs, milestones, navyBodyFat, strengthSeries, strengthSummary, weightProgress } from '../src/utils/progress';
 
 let fails = 0;
 const check = (name: string, cond: boolean) => {
@@ -95,6 +96,63 @@ check('csv: separador ; e cabecalho com acento', lines[0].includes('Abdômen (cm
 check('csv: uma linha por semana', lines.length === rows.length + 1);
 check('csv: virgula decimal e data BR', lines[2].startsWith('02/11/2026;82;-1;90;95;') || lines[2].startsWith('02/11/2026;82;-1,0'));
 check('csv: sem dado = celula vazia, nunca 0', lines[lines.length - 1].split(';')[1] === '' && lines[lines.length - 1].split(';')[8] === '');
+
+const W = (date: string, weightKg: number, extra: object = {}) => ({ date, weightKg, ...extra }) as never;
+const M = (date: string, values: object) => ({ date, values }) as never;
+const set = (reps: number, weightKg: number, extra: object = {}) => ({ reps, weightKg, completed: true, type: 'normal', ...extra });
+const WK = (date: string, sets: object[], id = 'sup') => ({ date, exercises: [{ exerciseId: id, exerciseName: 'Supino', sets }] }) as never;
+
+const nf = navyBodyFat('male', 180, 38, 90);
+check('marinha homem 180/38/90 ~ 19,8%', nf !== null && Math.abs(nf - 19.8) < 0.3);
+const nw = navyBodyFat('female', 165, 32, 75, 98);
+check('marinha mulher plausivel', nw !== null && nw > 20 && nw < 40);
+check('marinha mulher sem quadril = null', navyBodyFat('female', 165, 32, 75) === null);
+check('marinha cintura <= pescoco = null', navyBodyFat('male', 180, 90, 80) === null);
+
+const fi = { sex: 'male' as const, heightCm: 180, weights: [W('2026-09-01', 92), W('2026-11-15', 86.6)], measurements: [M('2026-09-01', { neck: 38, waist: 100 }), M('2026-11-15', { neck: 38, waist: 90 })] };
+const fe = fatEstimate(fi);
+check('gordura: faixa +-3 pontos', fe.ok && fe.est.high - fe.est.low === 6 && fe.est.source === 'formula');
+check('gordura: gorda + magra = peso', fe.ok && Math.abs(fe.est.fatKg + fe.est.leanKg - 86.6) < 0.2);
+const fl = fatLost(fi);
+check('gordura perdida: faixa positiva', !!fl && fl.center > 0 && fl.low <= fl.center && fl.high >= fl.center);
+const miss = fatEstimate({ ...fi, measurements: [M('2026-11-15', { waist: 90 })] });
+check('sem pescoco: pede a medida, sem numero', !miss.ok && miss.missing.includes('pescoço'));
+const sc = fatEstimate({ ...fi, weights: [W('2026-09-01', 92), W('2026-11-15', 86.6, { bodyFatPct: 18 })] });
+check('balanca substitui a formula', sc.ok && sc.est.pct === 18 && sc.est.source === 'scale');
+
+const wp = weightProgress([W('2026-10-01', 92), W('2026-10-20', 90), W('2026-11-03', 88.5), W('2026-11-10', 87.5), W('2026-11-17', 86.6)], 79, '2026-11-17');
+check('progresso: faltam e percentual', !!wp && wp.remainingKg === 7.6 && !!wp.pctDone && Math.abs(wp.pctDone - 5.4 / 13) < 0.01);
+check('progresso: ritmo negativo e previsao', !!wp && !!wp.ratePerWeek && wp.ratePerWeek < 0 && !!wp.etaDate);
+check('progresso: sem peso = null', weightProgress([], 79, '2026-11-17') === null);
+const wpUp = weightProgress([W('2026-10-01', 70), W('2026-11-17', 71)], 79, '2026-11-17');
+check('progresso: ritmo errado nao prevê data', !!wpUp && wpUp.etaDate === null);
+
+const wos = [
+  WK('2026-10-01', [set(8, 60), set(10, 40, { type: 'warmup' })]),
+  WK('2026-10-08', [set(8, 65)]),
+  WK('2026-11-10', [set(6, 80, { isPR: true }), set(20, 50)]),
+  WK('2026-11-10', [set(5, 30)], 'rem'),
+];
+check('exercicios treinados', exerciseOptions(wos).length === 2 && exerciseOptions(wos)[0].id === 'sup');
+const ss = strengthSeries(wos, 'sup');
+check('forca: 3 pontos em ordem', ss.length === 3 && ss[0].date === '2026-10-01');
+check('forca: epley 8x60 = 76', ss[0].e1rm === 76);
+check('forca: aquecimento ignorado', ss[0].bestWeight === 60);
+check('forca: reps limitadas a 12', ss[2].e1rm === 96);
+const sm = strengthSummary(wos, 'sup', '2026-11-17');
+check('forca: variacao e recordes', !!sm && sm.changePct === 26.3 && sm.bestWeight === 80 && sm.recentPRs.length === 1);
+
+const md = measureDiffs([M('2026-09-01', { waist: 100, neck: 38 }), M('2026-11-15', { waist: 90 })]);
+check('medidas: antes e agora', md.find((d) => d.site === 'waist')?.diff === -10 && md.find((d) => d.site === 'neck')?.firstDate === '2026-09-01');
+
+const cp = comparePeriods('2026-09-01', '2026-11-15', fi.weights, fi.measurements, [{ date: '2026-10-01' }, { date: '2026-11-02' }, { date: '2026-08-01' }] as never);
+check('comparar: peso, medidas, treinos', cp.weightDiff === -5.4 && cp.sites.find((x) => x.site === 'waist')?.diff === -10 && cp.workouts === 2);
+
+const tr = (d: string) => ({ date: d, exercises: [] }) as never;
+check('sequencia: 4 semanas seguidas com meta 1', bestWeekStreak([tr('2026-10-05'), tr('2026-10-13'), tr('2026-10-20'), tr('2026-10-27'), tr('2026-11-10')], 1) === 4);
+const ml = milestones({ weights: [W('2026-09-01', 92), W('2026-11-15', 89.5)], workouts: wos, weeklyTarget: 1, targetKg: 80 });
+check('marcos: 2 kg feitos, 5 kg nao', ml.find((m) => m.key === 'kg2')?.done === true && ml.find((m) => m.key === 'kg5')?.done === false);
+check('marcos: recorde de carga', ml.find((m) => m.key === 'pr')?.done === true);
 
 if (fails) throw new Error(`${fails} falhas`);
 console.log('todos ok');

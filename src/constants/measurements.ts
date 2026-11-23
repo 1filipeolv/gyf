@@ -18,6 +18,6 @@ export const SITE_LABELS: Record<MeasurementSite, string> = {
   calfRight: 'Panturrilha dir.',
 };
 
-export const MAIN_SITES: MeasurementSite[] = ['chest', 'waist', 'abdomen', 'hips', 'bicepRight', 'thighRight'];
+export const MAIN_SITES: MeasurementSite[] = ['neck', 'chest', 'waist', 'abdomen', 'hips', 'bicepRight', 'thighRight'];
 
 export const SITE_LIST = Object.keys(SITE_LABELS) as MeasurementSite[];

@@ -68,7 +68,7 @@ export default function AnalysisHistoryScreen() {
             <Text style={styles.date}>{formatDateBR(toDateKey(new Date(item.createdAt)))}</Text>
             <View style={styles.tagRow}>
               <View style={[styles.tag, item.kind === 'weekly' && styles.tagWeekly]}>
-                <Text style={styles.tagText}>{item.kind === 'weekly' ? 'Resumo semanal' : 'Análise completa'}</Text>
+                <Text style={styles.tagText}>{item.kind === 'weekly' ? 'Resumo semanal' : item.kind === 'external' ? 'Resposta do Gemini' : 'Análise completa'}</Text>
               </View>
             </View>
             <Text style={styles.sub}>

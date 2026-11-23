@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,20 +11,30 @@ import Card from '../components/Card';
 import CheckinBanner from '../components/CheckinBanner';
 import Chips from '../components/Chips';
 import EmptyState from '../components/EmptyState';
+import EvoBlock from '../components/EvoBlock';
+import { BodyFatBody, CompareBody, FrequencyBody, MeasuresBody, MilestonesBody, PhotosBody, ProgressBody, StrengthBody, WeightBody } from '../components/EvoBlocks';
+import Input from '../components/Input';
 import LineChart from '../components/LineChart';
 import ListRow from '../components/ListRow';
 import SectionTitle from '../components/SectionTitle';
 import Text from '../components/Text';
 import Tutorial from '../components/Tutorial';
 import WeekTable from '../components/WeekTable';
+import { AI_ENABLED } from '../constants/ai';
 import { useDashboard } from '../hooks/useDashboard';
+import { saveAnalysis } from '../services/analyses';
+import { useAuth } from '../contexts/AuthContext';
 import { useTargets } from '../hooks/useTargets';
 import { shareCsv } from '../services/backup';
 import { RootStackParamList } from '../navigation/types';
 import { buildWeeks, compareLastWeeks, deltaTone, diff, evolutionCsv, Metric, Tone, WeekRow } from '../utils/evolution';
 import { streakWeeks } from '../utils/dashboard';
+import { weekSummary } from '../utils/balance';
+import { geminiText } from '../utils/geminiSummary';
+import { weeklyReading } from '../utils/weeklyReading';
+import { exerciseOptions, fatEstimate, fatLost, measureDiffs, milestones, strengthSeries, strengthSummary, weightProgress } from '../utils/progress';
 import { countPRs } from '../utils/stats';
-import { addDays, fromDateKey, toDateKey } from '../utils/date';
+import { addDays, dayNumber, fromDateKey, toDateKey } from '../utils/date';
 import { toast } from '../utils/toast';
 import { colors, spacing } from '../theme';
 
@@ -51,8 +61,12 @@ export default function EvolutionScreen() {
   const [chart, setChart] = useState<ChartKey>('peso');
   const [sel, setSel] = useState<WeekRow | null>(null);
   const [exporting, setExporting] = useState(false);
+  const { user } = useAuth();
+  const [exId, setExId] = useState('');
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState('');
 
-  const { profile, workouts, weights, measurements, dailyLogs, planTarget, loading } = dash;
+  const { profile, workouts, weights, measurements, photos, activities, dailyLogs, planTarget, loading } = dash;
   const weeklyTarget = planTarget ?? profile?.weeklyFrequencyTarget ?? 3;
   const goal = profile?.goal;
 
@@ -69,7 +83,21 @@ export default function EvolutionScreen() {
       }),
     [workouts, weights, measurements, dailyLogs, weeklyTarget, target]
   );
+  const today = toDateKey();
   const cmp = useMemo(() => compareLastWeeks(rows), [rows]);
+  const wp = useMemo(() => weightProgress(weights, profile?.targetWeightKg, today), [weights, profile?.targetWeightKg, today]);
+  const fatIn = useMemo(() => ({ sex: profile?.sex, heightCm: profile?.heightCm, weights, measurements }), [profile?.sex, profile?.heightCm, weights, measurements]);
+  const fat = useMemo(() => fatEstimate(fatIn), [fatIn]);
+  const lost = useMemo(() => fatLost(fatIn), [fatIn]);
+  const exOptions = useMemo(() => exerciseOptions(workouts), [workouts]);
+  const exSel = exId && exOptions.some((o) => o.id === exId) ? exId : exOptions[0]?.id ?? '';
+  const exSeries = useMemo(() => (exSel ? strengthSeries(workouts, exSel) : []), [workouts, exSel]);
+  const exSum = useMemo(() => (exSel ? strengthSummary(workouts, exSel, today) : null), [workouts, exSel, today]);
+  const diffs = useMemo(() => measureDiffs(measurements), [measurements]);
+  const marks = useMemo(() => milestones({ weights, workouts, weeklyTarget, targetKg: profile?.targetWeightKg }), [weights, workouts, weeklyTarget, profile?.targetWeightKg]);
+  const wk = useMemo(() => weekSummary(today, { profile, weights, workouts, activities, dailyLogs }), [profile, weights, workouts, activities, dailyLogs, today]);
+  const firstPhoto = useMemo(() => photos.reduce((m, p) => (p.date < m ? p.date : m), '9999-12-31'), [photos]);
+  const firstDate = useMemo(() => [...weights.map((w) => w.date), ...workouts.map((w) => w.date)].reduce((m, d) => (d < m ? d : m), today), [weights, workouts, today]);
   const table = useMemo(() => [...rows].reverse(), [rows]);
   const extras = useMemo(
     () => ({
@@ -78,6 +106,47 @@ export default function EvolutionScreen() {
     }),
     [workouts, weeklyTarget]
   );
+
+  const reading = useMemo(
+    () =>
+      rows.length
+        ? weeklyReading({ row: rows[rows.length - 1], prev: rows[rows.length - 2] ?? null, logs: dailyLogs, proteinTarget: target?.proteinG ?? null, deficitReal: wk.deficitReal })
+        : [],
+    [rows, dailyLogs, target, wk.deficitReal]
+  );
+
+  const shareGemini = async () => {
+    try {
+      await Share.share({ message: geminiText({ goal: profile?.goal, targetWeightKg: profile?.targetWeightKg, heightCm: profile?.heightCm }, rows, 12) });
+    } catch {
+      toast.error('Não foi possível abrir o compartilhamento');
+    }
+  };
+
+  const savePaste = async () => {
+    const text = pasteText.trim();
+    if (!user || text.length < 20) return toast.error('Cole a resposta do Gemini');
+    try {
+      await saveAnalysis(user.uid, {
+        kind: 'external',
+        model: 'gemini',
+        goal: profile?.goal ?? 'maintenance',
+        input: { periodStart: rows[0]?.start ?? today, periodEnd: today, workoutsCount: workouts.length, weightEntries: weights.length, measurementEntries: measurements.length, photoIds: [] },
+        summary: text,
+        strengths: [],
+        weaknesses: [],
+        recommendations: [],
+        trainingAdjustments: [],
+        nutrition: { strategy: 'maintenance', rationale: '' },
+        disclaimer: 'Resposta de um app externo, colada pelo usuário. Não é recomendação médica.',
+      });
+      setPasteText('');
+      setPasteOpen(false);
+      toast.success('Salvo em Análises anteriores');
+    } catch {
+      toast.error('Não foi possível salvar');
+    }
+  };
 
   const exportCsv = async () => {
     setExporting(true);
@@ -134,6 +203,75 @@ export default function EvolutionScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />
 
+        <EvoBlock
+          icon="flag-outline"
+          title="Seu progresso"
+          open
+          summary={
+            !wp
+              ? 'Registre o peso para ver o progresso'
+              : `${wp.remainingKg !== null && wp.pctDone !== null && wp.pctDone < 1 ? `Faltam ${Math.abs(wp.remainingKg).toFixed(1).replace('.', ',')} kg` : `${sg(wp.changeKg)} kg desde o início`}${wp.etaWeeks ? ` · chega em cerca de ${wp.etaWeeks} semanas` : ''}`
+          }
+        >
+          {wp ? <ProgressBody p={wp} /> : <Text variant="body" tone="muted">Sem peso registrado ainda.</Text>}
+        </EvoBlock>
+
+        <EvoBlock icon="scale-outline" title="Peso" summary={weights.length ? `${weights.length} registros · atual ${num(weights[weights.length - 1].weightKg, 1)} kg` : 'Sem registros'}>
+          <WeightBody weights={weights} target={profile?.targetWeightKg} />
+        </EvoBlock>
+
+        <EvoBlock
+          icon="body-outline"
+          title="Gordura estimada"
+          summary={fat.ok ? `Cerca de ${Math.round(fat.est.pct)}% (${Math.round(fat.est.low)}% a ${Math.round(fat.est.high)}%) · estimativa` : `Falta: ${fat.missing.join(', ')}`}
+        >
+          <BodyFatBody res={fat} lost={lost} onMeasures={() => nav.navigate('Checkin')} onScale={() => nav.navigate('Weight')} />
+        </EvoBlock>
+
+        <EvoBlock
+          icon="barbell-outline"
+          title="Força"
+          summary={exSum ? `${exOptions.find((o) => o.id === exSel)?.name}: ${exSum.changePct === null ? `máx. ${num(exSum.best1RM, 1)} kg` : `${sg(exSum.changePct)}% desde o início`}` : 'Faça treinos para ver a força'}
+        >
+          {exSum ? <StrengthBody options={exOptions} selected={exSel} onSelect={setExId} series={exSeries} summary={exSum} /> : <Text variant="body" tone="muted">Nenhum exercício concluído ainda.</Text>}
+        </EvoBlock>
+
+        <EvoBlock icon="camera-outline" title="Fotos" summary={photos.length ? `${photos.length} fotos · Dia 1 a Dia ${dayNumber(photos.reduce((m, p) => (p.date > m ? p.date : m), firstPhoto), firstPhoto)}` : 'Sem fotos ainda'}>
+          {photos.length ? <PhotosBody photos={photos} firstDate={firstPhoto} /> : <Text variant="body" tone="muted">Tire fotos na aba Corpo para comparar.</Text>}
+        </EvoBlock>
+
+        <EvoBlock icon="calendar-outline" title="Frequência" summary={`${rows.length ? rows[rows.length - 1].trainDays : 0} de ${weeklyTarget} treinos nesta semana · ${extras.streak} semanas seguidas`}>
+          <FrequencyBody workouts={workouts} activities={activities} weekCount={rows.length ? rows[rows.length - 1].trainDays : 0} weekTarget={weeklyTarget} streak={extras.streak} />
+        </EvoBlock>
+
+        <EvoBlock icon="resize-outline" title="Medidas" summary={diffs.length ? `${diffs.length} medidas · cintura ${diffs.find((d) => d.site === 'waist') ? `${sg(diffs.find((d) => d.site === 'waist')!.diff)} cm` : 'sem registro'}` : 'Sem medidas ainda'}>
+          <MeasuresBody diffs={diffs} />
+        </EvoBlock>
+
+        <EvoBlock icon="trophy-outline" title="Marcos" summary={`${marks.filter((m) => m.done).length} de ${marks.length} conquistas`}>
+          <MilestonesBody list={marks} />
+        </EvoBlock>
+
+        <EvoBlock icon="git-compare-outline" title="Comparar períodos" summary="Escolha duas datas e veja o que mudou">
+          <CompareBody weights={weights} measurements={measurements} workouts={workouts} firstDate={firstDate} />
+        </EvoBlock>
+
+        <EvoBlock icon="grid-outline" title="Planilha semanal" summary={`${rows.length} semanas, segunda a domingo`}>
+        {!!reading.length && (
+          <View style={styles.reading}>
+            <Text variant="label" tone="primary">
+              LEITURA DA SEMANA
+            </Text>
+            {reading.map((t) => (
+              <Text key={t} variant="body" style={styles.readingLine}>
+                {t}
+              </Text>
+            ))}
+            <Text variant="caption" tone="muted">
+              Frases geradas por regras, sem adivinhar causa nem indicar dieta.
+            </Text>
+          </View>
+        )}
         {rows.length < 2 || !cmp ? (
           <EmptyState
             icon="stats-chart-outline"
@@ -191,7 +329,6 @@ export default function EvolutionScreen() {
               </Card>
             </View>
 
-            <SectionTitle title="Planilha semanal" />
             <Text variant="caption" tone="muted" style={styles.range}>
               Toque numa semana para ver o detalhe. Deslize para o lado para ver todas as colunas. Saldo kcal: + passou da meta, − ficou abaixo.
             </Text>
@@ -226,10 +363,23 @@ export default function EvolutionScreen() {
             <Button title="Exportar CSV" icon="download-outline" variant="secondary" onPress={exportCsv} loading={exporting} style={styles.export} />
           </>
         )}
+        </EvoBlock>
 
-        <SectionTitle title="Análise com IA" />
-        <ListRow icon="sparkles-outline" title="Análise com IA" detail="Pontos fortes, pontos fracos e próximos passos" onPress={() => nav.navigate('Analysis')} />
-        <ListRow icon="document-text-outline" title="Resumo semanal" detail="Resumo rápido da semana, sem fotos" onPress={() => nav.navigate('Analysis', { run: 'weekly' })} />
+        <SectionTitle title="Análise" />
+        {AI_ENABLED && (
+          <>
+            <ListRow icon="sparkles-outline" title="Análise com IA" detail="Pontos fortes, pontos fracos e próximos passos" onPress={() => nav.navigate('Analysis')} />
+            <ListRow icon="document-text-outline" title="Resumo semanal" detail="Resumo rápido da semana, sem fotos" onPress={() => nav.navigate('Analysis', { run: 'weekly' })} />
+          </>
+        )}
+        <ListRow icon="share-outline" title="Analisar no meu Gemini" detail="Envia um resumo das últimas semanas e um pedido pronto, sem fotos" onPress={shareGemini} />
+        <ListRow icon="clipboard-outline" title="Colar a resposta do Gemini" detail="Guarda no histórico de análises" onPress={() => setPasteOpen((o) => !o)} />
+        {pasteOpen && (
+          <View>
+            <Input label="Resposta do Gemini" value={pasteText} onChangeText={setPasteText} multiline style={styles.paste} />
+            <Button title="Salvar no histórico" onPress={savePaste} />
+          </View>
+        )}
         <ListRow icon="time-outline" title="Análises anteriores" detail="Veja as análises que você já gerou" onPress={() => nav.navigate('AnalysisHistory')} />
         <View style={styles.end} />
       </ScrollView>
@@ -276,6 +426,9 @@ const styles = StyleSheet.create({
   extras: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   delta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   chartNote: { marginTop: spacing.sm },
+  reading: { marginBottom: spacing.md, gap: spacing.xs },
+  readingLine: { marginTop: spacing.xs },
+  paste: { minHeight: 120, textAlignVertical: 'top' },
   export: { marginTop: spacing.sm },
   end: { height: spacing.xl },
   modal: { flex: 1, backgroundColor: colors.bg },

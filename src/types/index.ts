@@ -232,7 +232,7 @@ export type WeeklySummary = {
 };
 
 export type Analysis = Timestamped & {
-  kind?: 'full' | 'weekly';
+  kind?: 'full' | 'weekly' | 'external';
   weekly?: WeeklySummary;
   model: string;
   goal: Goal;
