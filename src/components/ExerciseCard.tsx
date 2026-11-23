@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { WorkoutExercise } from '../types';
 import { useWorkout } from '../contexts/WorkoutContext';
 import { MUSCLE_LABELS } from '../constants/muscles';
-import { suggestProgression, weightStep, workSets } from '../utils/progression';
+import { suggestProgression, workSets } from '../utils/progression';
 import { haptic } from '../utils/haptics';
 import SetRow from './SetRow';
 import { colors, radius, spacing } from '../theme';
@@ -81,7 +81,9 @@ export default function ExerciseCard({ ex, history }: Props) {
           index={i}
           previous={previousSets[i] ?? previousSets[previousSets.length - 1]}
           planned={planned}
-          weightStep={weightStep(ex.equipment)}
+          prevKg={ex.sets[i - 1]?.weightKg || undefined}
+          repsMin={ex.targetRepsMin}
+          repsMax={ex.targetRepsMax}
           bodyweight={bodyweight}
         />
       ))}
