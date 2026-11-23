@@ -1,7 +1,9 @@
 import { Activity, BodyWeight, DailyLog, UserProfile, Workout } from '../types';
 import { addDays, fromDateKey } from './date';
+import { DEFAULT_LOSS } from '../constants/effort';
 import {
-  computeTargets,
+  buildTargets,
+  effortMet,
   GoalKey,
   ageFromBirth,
   bmrMifflin,
@@ -67,7 +69,7 @@ export function dayEnergy(date: string, inp: EnergyInputs): DayEnergy | null {
   const bmr = bmrMifflin(basics.sex, age, basics.heightCm, weightKg);
   const workout = inp.workouts
     .filter((w) => w.date === date)
-    .reduce((a, w) => a + workoutKcal(w.durationSec, weightKg), 0);
+    .reduce((a, w) => a + workoutKcal(w.durationSec, weightKg, effortMet(inp.profile?.effortLevel)), 0);
   const acts = inp.activities.filter((a) => a.date === date);
   const activity = acts.reduce((a, x) => a + x.kcal, 0);
   const log = inp.dailyLogs.find((l) => l.date === date);
@@ -172,15 +174,66 @@ export function tdeeSeries(weights: BodyWeight[], logs: DailyLog[], today: strin
   return out;
 }
 
-export type Overrides = { kcal?: number; proteinG?: number; fatG?: number };
+export type Overrides = { kcal?: number; proteinG?: number; fatG?: number; useReal?: boolean };
 
-export function autoTargets(inp: EnergyInputs, today: string, over: Overrides = {}): { kcal: number; proteinG: number } | null {
+export type EnergyBase = { value: number; estimate: number; real: number | null; source: 'real' | 'estimate'; bmr: number; weightKg: number };
+
+export function energyBase(inp: EnergyInputs, today: string, useReal = false): EnergyBase | null {
   const e = dayEnergy(today, inp);
   if (!e) return null;
-  const t = learnedTdee(inp.weights, inp.dailyLogs, today);
   const days = lastDays(today, 7, inp);
   const avg = days.length ? days.reduce((a, d) => a + d.total, 0) / days.length : 0;
-  const base = t.ok ? t.value.tdee : Math.max(Math.round(avg), Math.round(e.bmr * 1.2));
-  const tg = computeTargets((inp.profile?.goal ?? 'maintenance') as GoalKey, base, e.weightKg, e.bmr);
-  return { kcal: over.kcal ?? tg.kcal, proteinG: over.proteinG ?? tg.proteinG };
+  const estimate = Math.max(Math.round(avg), Math.round(e.bmr * 1.2));
+  const t = learnedTdee(inp.weights, inp.dailyLogs, today);
+  const real = t.ok ? t.value.tdee : null;
+  const useR = useReal && real !== null;
+  return { value: useR ? (real as number) : estimate, estimate, real, source: useR ? 'real' : 'estimate', bmr: e.bmr, weightKg: e.weightKg };
+}
+
+export function planTargets(inp: EnergyInputs, today: string, useReal = false) {
+  const base = energyBase(inp, today, useReal);
+  if (!base) return null;
+  const goal = (inp.profile?.goal ?? 'maintenance') as GoalKey;
+  const targets = buildTargets(goal, base.value, base.weightKg, base.bmr, inp.profile?.weeklyLossKg ?? DEFAULT_LOSS);
+  return { base, targets };
+}
+
+export function autoTargets(inp: EnergyInputs, today: string, over: Overrides = {}): { kcal: number; proteinG: number } | null {
+  const p = planTargets(inp, today, !!over.useReal);
+  if (!p) return null;
+  return { kcal: over.kcal ?? p.targets.kcal, proteinG: over.proteinG ?? p.targets.proteinG };
+}
+
+export type WeekSummary = {
+  workoutHours: number;
+  stepsAvg: number | null;
+  expenditureAvg: number | null;
+  intakeAvg: number | null;
+  intakeDays: number;
+  deficitReal: number | null;
+  predictedKgWeek: number | null;
+  actualKgWeek: number | null;
+};
+
+const meanOf = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
+
+export function weekSummary(today: string, inp: EnergyInputs): WeekSummary {
+  const from = addDays(today, -6);
+  const days = lastDays(today, 7, inp);
+  const workoutHours = inp.workouts.filter((w) => w.date >= from && w.date <= today).reduce((a, w) => a + w.durationSec, 0) / 3600;
+  const steps = inp.dailyLogs.filter((l) => l.date >= from && l.date <= today && l.steps).map((l) => l.steps as number);
+  const withIntake = days.filter((d) => d.intake !== null);
+  const deficitReal = withIntake.length >= 3 ? meanOf(withIntake.map((d) => d.total - (d.intake as number))) : null;
+  const from28 = addDays(today, -27);
+  const win = inp.weights.filter((w) => w.date >= from28 && w.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+  return {
+    workoutHours,
+    stepsAvg: meanOf(steps),
+    expenditureAvg: meanOf(days.map((d) => d.total)),
+    intakeAvg: meanOf(withIntake.map((d) => d.intake as number)),
+    intakeDays: withIntake.length,
+    deficitReal,
+    predictedKgWeek: deficitReal === null ? null : (-deficitReal * 7) / KCAL_PER_KG,
+    actualKgWeek: weeklyRate(movingAvg(toPts(win), 7), 28),
+  };
 }

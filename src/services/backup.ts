@@ -40,6 +40,8 @@ const PROFILE_FIELDS: (keyof UserProfile)[] = [
   'targetWeightKg',
   'restTimerDefaultSec',
   'stepsGoal',
+  'effortLevel',
+  'weeklyLossKg',
 ];
 
 type BackupData = {

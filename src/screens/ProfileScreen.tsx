@@ -11,13 +11,16 @@ import { logout } from '../services/auth';
 import { getProfile } from '../services/db';
 import { updateProfile } from '../services/profile';
 import { EXPERIENCE_LABELS, GOAL_LABELS, SEX_LABELS, toOptions } from '../constants/profile';
-import { ExperienceLevel, Goal, Sex } from '../types';
+import { DEFAULT_EFFORT, DEFAULT_LOSS, EFFORT_HINTS, EFFORT_LABELS, LOSS_RATES } from '../constants/effort';
+import { EffortLevel, ExperienceLevel, Goal, Sex } from '../types';
 import { fromDateKey, toDateKey } from '../utils/date';
 import { toast } from '../utils/toast';
 import { RootStackParamList } from '../navigation/types';
 import { colors, radius, spacing } from '../theme';
 
 const FREQ_OPTIONS = ['1', '2', '3', '4', '5', '6', '7'].map((k) => ({ key: k, label: `${k}x` }));
+const LOSS_OPTIONS = LOSS_RATES.map((r) => ({ key: String(r), label: `${String(r).replace('.', ',')} kg` }));
+const EFFORT_OPTIONS = (Object.keys(EFFORT_LABELS) as EffortLevel[]).map((k) => ({ key: k, label: EFFORT_LABELS[k] }));
 const REST_BASE = [60, 90, 120, 180, 240];
 
 const num = (t: string) => {
@@ -53,6 +56,8 @@ export default function ProfileScreen() {
   const [target, setTarget] = useState('');
   const [freq, setFreq] = useState('3');
   const [rest, setRest] = useState('90');
+  const [effort, setEffort] = useState<EffortLevel>(DEFAULT_EFFORT);
+  const [loss, setLoss] = useState(String(DEFAULT_LOSS));
 
   useEffect(() => {
     if (!user) return;
@@ -68,6 +73,8 @@ export default function ProfileScreen() {
           setTarget(p.targetWeightKg ? String(p.targetWeightKg) : '');
           setFreq(String(p.weeklyFrequencyTarget ?? 3));
           setRest(String(p.restTimerDefaultSec ?? 90));
+          setEffort(p.effortLevel ?? DEFAULT_EFFORT);
+          setLoss(String(p.weeklyLossKg ?? DEFAULT_LOSS));
         }
       })
       .catch(() => toast.error('Não foi possível carregar o perfil.'))
@@ -104,6 +111,8 @@ export default function ProfileScreen() {
         targetWeightKg: t,
         weeklyFrequencyTarget: Number(freq),
         restTimerDefaultSec: Number(rest),
+        effortLevel: effort,
+        weeklyLossKg: Number(loss),
         weightUnit: 'kg',
       });
       toast.success('Perfil salvo');
@@ -161,6 +170,14 @@ export default function ProfileScreen() {
 
           <Text style={styles.label}>Descanso padrão entre séries</Text>
           <Chips options={restOptions} value={rest} onChange={setRest} />
+
+          <Text style={styles.label}>Esforço do treino</Text>
+          <Chips options={EFFORT_OPTIONS} value={effort} onChange={setEffort} />
+          <Text style={styles.note}>{EFFORT_HINTS[effort]}. Usado com a duração real do treino para estimar as kcal gastas.</Text>
+
+          <Text style={styles.label}>Ritmo de perda de peso (por semana)</Text>
+          <Chips options={LOSS_OPTIONS} value={loss} onChange={setLoss} />
+          <Text style={styles.note}>Vale para o objetivo Perda de gordura. O déficit nunca passa de 25% do seu gasto.</Text>
 
           <Text style={styles.note}>Unidade de peso: kg. Sexo, idade e altura são usados pela IA para estimar calorias.</Text>
 

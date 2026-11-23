@@ -59,6 +59,8 @@ export type Timestamped = {
   updatedAt: number;
 };
 
+export type EffortLevel = 'near_limit' | 'at_limit';
+
 export type UserProfile = {
   uid: string;
   name: string;
@@ -74,6 +76,8 @@ export type UserProfile = {
   restTimerDefaultSec: number;
   avatarUri?: string;
   stepsGoal?: number;
+  effortLevel?: EffortLevel;
+  weeklyLossKg?: number;
   createdAt: number;
   updatedAt: number;
 };

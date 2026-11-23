@@ -1,4 +1,5 @@
-import { CardioType } from '../types';
+import { CardioType, EffortLevel } from '../types';
+import { DEFAULT_EFFORT, EFFORT_MET, MAX_DEFICIT_PCT } from '../constants/effort';
 
 const RUN_POINTS: [number, number][] = [
   [6.4, 6],
@@ -59,8 +60,10 @@ export const estimateKcal = (type: CardioType, durationMin: number, distanceKm: 
 
 export const WORKOUT_MET = 4;
 
-export const workoutKcal = (durationSec: number, weightKg: number) =>
-  Math.round(WORKOUT_MET * weightKg * (durationSec / 3600));
+export const effortMet = (effort?: EffortLevel) => EFFORT_MET[effort ?? DEFAULT_EFFORT] ?? EFFORT_MET[DEFAULT_EFFORT];
+
+export const workoutKcal = (durationSec: number, weightKg: number, met: number = WORKOUT_MET) =>
+  Math.round(met * weightKg * (durationSec / 3600));
 
 export const stepsKcal = (steps: number, weightKg: number) => Math.round(steps * 0.00043 * weightKg);
 
@@ -139,5 +142,35 @@ export function computeTargets(goal: GoalKey, tdee: number, weightKg: number, bm
     adjustPct: rule.adjust,
     label: rule.label,
     flooredToBmr: raw < bmr,
+  };
+}
+
+export const dailyDeficit = (kgPerWeek: number) => Math.round((kgPerWeek * KCAL_PER_KG) / 7);
+
+export type DeficitPlan = { deficit: number; requested: number; capped: boolean; kcal: number; belowBmr: boolean };
+
+export function deficitTarget(expenditure: number, bmr: number, kgPerWeek: number): DeficitPlan {
+  const requested = dailyDeficit(kgPerWeek);
+  const cap = Math.round(expenditure * MAX_DEFICIT_PCT);
+  const deficit = Math.min(requested, cap);
+  const kcal = Math.round(expenditure - deficit);
+  return { deficit, requested, capped: requested > cap, kcal, belowBmr: kcal < bmr };
+}
+
+export function buildTargets(goal: GoalKey, base: number, weightKg: number, bmr: number, lossKg: number): Targets & { plan: DeficitPlan | null } {
+  const t = computeTargets(goal, base, weightKg, bmr);
+  if (goal !== 'fat_loss') return { ...t, plan: null };
+  const plan = deficitTarget(base, bmr, lossKg);
+  const fatG = Math.round(Math.max(0.8 * weightKg, (0.2 * plan.kcal) / 9));
+  const carbG = Math.max(0, Math.round((plan.kcal - 4 * t.proteinG - 9 * fatG) / 4));
+  return {
+    ...t,
+    kcal: plan.kcal,
+    fatG,
+    carbG,
+    adjustPct: -plan.deficit / base,
+    label: `Déficit de ${plan.deficit} kcal por dia`,
+    flooredToBmr: false,
+    plan,
   };
 }
