@@ -24,7 +24,7 @@ import AnalysisDetailScreen from '../screens/AnalysisDetailScreen';
 import BackupScreen from '../screens/BackupScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import ActivitiesScreen from '../screens/ActivitiesScreen';
-import DailyLogScreen from '../screens/DailyLogScreen';
+import RemindersScreen from '../screens/RemindersScreen';
 import NutritionScreen from '../screens/NutritionScreen';
 import WaterScreen from '../screens/WaterScreen';
 import PlansScreen from '../screens/PlansScreen';
@@ -93,7 +93,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Backup" component={BackupScreen} options={{ headerShown: true, title: 'Dados e backup' }} />
           <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerShown: true, title: 'Calendário' }} />
           <Stack.Screen name="Activities" component={ActivitiesScreen} options={{ headerShown: true, title: 'Atividades extras' }} />
-          <Stack.Screen name="DailyLog" component={DailyLogScreen} options={{ headerShown: true, title: 'Passos e sono' }} />
+          <Stack.Screen name="Reminders" component={RemindersScreen} options={{ headerShown: true, title: 'Lembretes' }} />
           <Stack.Screen name="Nutrition" component={NutritionScreen} options={{ headerShown: true, title: 'Gráficos de alimentação' }} />
           <Stack.Screen name="Water" component={WaterScreen} options={{ headerShown: true, title: 'Água' }} />
           <Stack.Screen name="Plans" component={PlansScreen} options={{ headerShown: true, title: 'Meus planos' }} />

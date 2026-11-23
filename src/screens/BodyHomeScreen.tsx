@@ -40,7 +40,7 @@ export default function BodyHomeScreen() {
     );
 
   return (
-    <ScreenContainer title="Corpo" subtitle="Peso, medidas e fotos">
+    <ScreenContainer title="Corpo" subtitle="Peso, medidas e fotos" avatar>
       <Tutorial id="body" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />

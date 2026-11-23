@@ -72,6 +72,8 @@ export type UserProfile = {
   weeklyFrequencyTarget?: number;
   targetWeightKg?: number;
   restTimerDefaultSec: number;
+  avatarUri?: string;
+  stepsGoal?: number;
   createdAt: number;
   updatedAt: number;
 };

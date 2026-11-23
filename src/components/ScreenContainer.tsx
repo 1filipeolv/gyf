@@ -11,14 +11,15 @@ type Props = {
   children?: React.ReactNode;
   bottomInset?: boolean;
   stack?: boolean;
+  avatar?: boolean;
 };
 
-export default function ScreenContainer({ title, subtitle, action, children, bottomInset = false, stack = false }: Props) {
+export default function ScreenContainer({ title, subtitle, action, children, bottomInset = false, stack = false, avatar = false }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={stack ? [] : bottomInset ? ['top', 'bottom'] : ['top']}>
       {!stack && (
         <View style={styles.header}>
-          <ScreenHeader title={title} subtitle={subtitle} action={action} />
+          <ScreenHeader title={title} subtitle={subtitle} action={action} avatar={avatar} />
         </View>
       )}
       <View style={[styles.body, stack && styles.stackBody]}>{children}</View>

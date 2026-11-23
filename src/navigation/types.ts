@@ -5,7 +5,7 @@ export type TabParamList = {
   FoodHome: undefined;
   BodyHome: undefined;
   Evolution: undefined;
-  More: undefined;
+  Steps: undefined;
 };
 
 export type RootStackParamList = {
@@ -23,7 +23,7 @@ export type RootStackParamList = {
   Backup: undefined;
   Calendar: undefined;
   Activities: undefined;
-  DailyLog: undefined;
+  Reminders: undefined;
   Nutrition: undefined;
   Water: undefined;
   Balance: undefined;

@@ -10,6 +10,7 @@ import Card from './Card';
 import CheckinBanner from './CheckinBanner';
 import Chip from './Chip';
 import Input from './Input';
+import OtherActivityCard from './OtherActivityCard';
 import ListRow from './ListRow';
 import ProgressRing from './ProgressRing';
 import SectionTitle from './SectionTitle';
@@ -84,7 +85,7 @@ export default function WorkoutHome() {
   const others = routines.filter((r) => r.id !== hero?.id);
 
   return (
-    <ScreenContainer title="Treino" subtitle={plan && hasPlan ? plan.name : undefined}>
+    <ScreenContainer title="Treino" subtitle={plan && hasPlan ? plan.name : undefined} avatar>
       <Tutorial id="workout" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <CheckinBanner />
@@ -165,6 +166,8 @@ export default function WorkoutHome() {
           </>
         )}
 
+        <OtherActivityCard />
+
         {!hasPlan && !!plans.length && (
           <ListRow icon="clipboard-outline" title="Meus planos" detail="Ativar um plano que você já criou" onPress={() => nav.navigate('Plans')} />
         )}
@@ -210,6 +213,7 @@ export default function WorkoutHome() {
               ))}
             <ListRow icon="clipboard-outline" title="Meus planos" detail="Criar, ativar e arquivar planos" onPress={() => nav.navigate('Plans')} />
             <ListRow icon="list-outline" title="Meus treinos" detail="Todos os dias que você já criou" onPress={() => nav.navigate('Routines')} />
+            <ListRow icon="walk-outline" title="Atividades extras" detail="Histórico de corrida, caminhada, bicicleta, natação" onPress={() => nav.navigate('Activities')} />
             <ListRow icon="calendar-outline" title="Calendário" detail="Presença e sequência de treinos" onPress={() => nav.navigate('Calendar')} />
             <ListRow icon="time-outline" title="Histórico de treinos" detail="Todos os treinos salvos" onPress={() => nav.navigate('History')} />
             <ListRow icon="barbell-outline" title="Exercícios" detail="Biblioteca e exercícios seus" onPress={() => nav.navigate('Library')} />

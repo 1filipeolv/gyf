@@ -129,7 +129,7 @@ export default function EvolutionScreen() {
     : [];
 
   return (
-    <ScreenContainer title="Evolução" subtitle="Semana a semana (segunda a domingo)">
+    <ScreenContainer title="Evolução" subtitle="Semana a semana (segunda a domingo)" avatar>
       <Tutorial id="evolution" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CheckinBanner />

@@ -8,7 +8,7 @@ import WorkoutScreen from '../screens/WorkoutScreen';
 import FoodHomeScreen from '../screens/FoodHomeScreen';
 import BodyHomeScreen from '../screens/BodyHomeScreen';
 import EvolutionScreen from '../screens/EvolutionScreen';
-import MoreScreen from '../screens/MoreScreen';
+import StepsScreen from '../screens/StepsScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -17,7 +17,7 @@ const icons: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
   FoodHome: 'nutrition',
   BodyHome: 'body',
   Evolution: 'trending-up',
-  More: 'ellipsis-horizontal-circle',
+  Steps: 'walk',
 };
 
 const labels: Record<keyof TabParamList, string> = {
@@ -25,7 +25,7 @@ const labels: Record<keyof TabParamList, string> = {
   FoodHome: 'Alimentação',
   BodyHome: 'Corpo',
   Evolution: 'Evolução',
-  More: 'Mais',
+  Steps: 'Passos',
 };
 
 export default function TabNavigator() {
@@ -56,7 +56,7 @@ export default function TabNavigator() {
       <Tab.Screen name="FoodHome" component={FoodHomeScreen} />
       <Tab.Screen name="BodyHome" component={BodyHomeScreen} />
       <Tab.Screen name="Evolution" component={EvolutionScreen} />
-      <Tab.Screen name="More" component={MoreScreen} />
+      <Tab.Screen name="Steps" component={StepsScreen} />
     </Tab.Navigator>
   );
 }

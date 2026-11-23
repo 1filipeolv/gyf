@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const TUTORIAL_IDS = ['workout', 'food', 'body', 'evolution', 'more', 'checkin'] as const;
-const LEGACY_IDS = ['progress', 'nutrition'];
+export const TUTORIAL_IDS = ['workout', 'food', 'body', 'evolution', 'steps', 'checkin'] as const;
+const LEGACY_IDS = ['progress', 'nutrition', 'more'];
 const key = (id: string) => `tutorial_seen_${id}`;
 
 export const isTutorialSeen = async (id: string) => (await AsyncStorage.getItem(key(id)).catch(() => null)) === '1';

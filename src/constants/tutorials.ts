@@ -21,10 +21,10 @@ export const TUTORIALS = {
     { title: 'O que olhar', text: 'Os cartões comparam a última semana com a anterior. Verde é bom para o seu objetivo e vermelho é pior. Toque numa semana para ver o detalhe.' },
     { title: 'Exportar e analisar', text: 'Exporte a planilha em CSV para abrir no Excel. A Análise com IA e o Resumo semanal ficam no fim da tela.' },
   ],
-  more: [
-    { title: 'Mais: o resto do app', text: 'Aqui ficam passos e sono, atividades extras, perfil, backup e lembretes.' },
-    { title: 'Faça backup de vez em quando', text: 'Em Dados e backup você guarda treinos, planos, fotos e tudo mais, e pode restaurar em outro aparelho.' },
-    { title: 'Rever estas dicas', text: 'Toque em Rever tutoriais para ver de novo as dicas de cada área.' },
+  steps: [
+    { title: 'Passos e sono', text: 'Anote os passos do dia e as horas de sono. O anel mostra quanto falta para a sua meta de passos, que você pode mudar.' },
+    { title: 'Como preencher', text: 'Digite os passos que o relógio ou o celular mostra, ou use os botões +1.000. No sono, use − e + de meia em meia hora. Salva sozinho.' },
+    { title: 'Para que serve', text: 'Os passos do dia entram no Balanço de calorias. Os gráficos de 14 dias mostram a sua constância. O perfil e os ajustes ficam na bolinha no canto da tela.' },
   ],
   checkin: [
     { title: 'Check-in da semana', text: 'Todo domingo registre o seu peso. As medidas são opcionais, mas ajudam muito nos gráficos e na análise.' },

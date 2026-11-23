@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing } from '../theme';
+import Avatar from './Avatar';
 import Text from './Text';
 
 export type HeaderAction = {
@@ -10,9 +11,9 @@ export type HeaderAction = {
   icon?: React.ComponentProps<typeof Ionicons>['name'];
 };
 
-type Props = { title: string; subtitle?: string; action?: HeaderAction };
+type Props = { title: string; subtitle?: string; action?: HeaderAction; avatar?: boolean };
 
-export default function ScreenHeader({ title, subtitle, action }: Props) {
+export default function ScreenHeader({ title, subtitle, action, avatar = false }: Props) {
   return (
     <View style={styles.row}>
       <View style={styles.texts}>
@@ -33,6 +34,7 @@ export default function ScreenHeader({ title, subtitle, action }: Props) {
           </Text>
         </Pressable>
       )}
+      {avatar && <Avatar />}
     </View>
   );
 }

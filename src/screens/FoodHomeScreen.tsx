@@ -157,7 +157,7 @@ export default function FoodHomeScreen() {
   const dayOfMonth = Number(today.slice(8));
 
   return (
-    <ScreenContainer title="Alimentação" subtitle={formatDateBR(today)}>
+    <ScreenContainer title="Alimentação" subtitle={formatDateBR(today)} avatar>
       <Tutorial id="food" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <CheckinBanner />

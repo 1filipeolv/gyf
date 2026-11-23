@@ -4,6 +4,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { CollectionName, getProfile, listDocs, saveDoc } from './db';
 import { photoExists, photoUri } from './photos';
 import { updateProfile } from './profile';
+import { AVATAR_PATH, loadAvatar } from '../utils/avatar';
 import { Activity, BodyWeight, DailyLog, Measurement, ProgressPhoto, Timestamped, UserProfile, Workout } from '../types';
 import { ACTIVITY_LABELS } from '../constants/activities';
 import { paceText } from '../utils/energy';
@@ -38,6 +39,7 @@ const PROFILE_FIELDS: (keyof UserProfile)[] = [
   'weeklyFrequencyTarget',
   'targetWeightKg',
   'restTimerDefaultSec',
+  'stepsGoal',
 ];
 
 type BackupData = {
@@ -183,6 +185,9 @@ export async function exportBackupZip(uid: string): Promise<{ photos: number; mi
     files[`photos/${p.id}.jpg`] = base64ToBytes(b64);
     photos += 1;
   }
+  if ((await FileSystem.getInfoAsync(AVATAR_PATH)).exists) {
+    files['avatar.jpg'] = base64ToBytes(await FileSystem.readAsStringAsync(AVATAR_PATH, { encoding: FileSystem.EncodingType.Base64 }));
+  }
   const zipped = zipSync(files, { level: 0 });
   const uri = `${FileSystem.cacheDirectory}gymapp-backup-${toDateKey()}.zip`;
   await FileSystem.writeAsStringAsync(uri, bytesToBase64(zipped), { encoding: FileSystem.EncodingType.Base64 });
@@ -219,6 +224,12 @@ export async function restoreFrom(uid: string, fileUri: string): Promise<Restore
       if (data.profile && data.profile[k] !== undefined) patch[k] = data.profile[k];
     });
     if (Object.keys(patch).length) await updateProfile(uid, patch as Partial<UserProfile>);
+  }
+
+  if (photoFiles['avatar.jpg']) {
+    await FileSystem.writeAsStringAsync(AVATAR_PATH, bytesToBase64(photoFiles['avatar.jpg']), { encoding: FileSystem.EncodingType.Base64 });
+    await updateProfile(uid, { avatarUri: AVATAR_PATH });
+    await loadAvatar(uid, true, true);
   }
 
   for (const name of COLLECTIONS) {
