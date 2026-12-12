@@ -25,7 +25,9 @@ export type CollectionName =
   | 'analyses'
   | 'attendance'
   | 'activities'
-  | 'dailyLogs';
+  | 'dailyLogs'
+  | 'runs'
+  | 'shoes';
 
 export const userRef = (uid: string) => doc(db, 'users', uid);
 

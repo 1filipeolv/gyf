@@ -28,7 +28,7 @@ const check = (name: string, cond: boolean) => {
 const today = '2026-11-23';
 
 check('apagar: so APAGAR confirma', canConfirmReset('APAGAR') && canConfirmReset(' APAGAR ') && !canConfirmReset('apagar') && !canConfirmReset('APAG') && !canConfirmReset(''));
-check('colecoes do reset cobrem plans e fotos', ['plans', 'progressPhotos', 'workouts', 'bodyWeights', 'measurements', 'dailyLogs', 'analyses', 'activities', 'attendance', 'routines', 'exercises'].every((c) => (RESET_COLLECTIONS as readonly string[]).includes(c)) && RESET_COLLECTIONS.length === 11);
+check('colecoes do reset cobrem plans e fotos', ['plans', 'progressPhotos', 'workouts', 'bodyWeights', 'measurements', 'dailyLogs', 'analyses', 'activities', 'attendance', 'routines', 'exercises', 'runs', 'shoes'].every((c) => (RESET_COLLECTIONS as readonly string[]).includes(c)) && RESET_COLLECTIONS.length === 13);
 const keys = ['active_workout', 'tutorial_seen_workout', 'checkin_reminder_hour', 'energy_targets', 'daily_reminder_hour', 'firebase:authUser:abc:[DEFAULT]'];
 check('chaves: apaga tudo menos login', keysToWipe(keys).length === 5 && !keysToWipe(keys).some((k) => k.startsWith('firebase:')));
 check('lotes de 500', chunk(Array.from({ length: 1201 }, (_, i) => i), 500).map((c) => c.length).join() === '500,500,201' && chunk([], 500).length === 0);

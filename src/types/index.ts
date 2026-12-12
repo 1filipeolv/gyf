@@ -82,6 +82,9 @@ export type UserProfile = {
   onboardingStep?: number;
   startDate?: string;
   photoPending?: boolean;
+  runStartDate?: string;
+  runHrMax?: number;
+  runDays?: number[];
   createdAt: number;
   updatedAt: number;
 };
@@ -283,4 +286,28 @@ export type DailyLog = Timestamped & {
   fatG?: number;
   foodNotes?: string;
   foodLoggedAt?: number;
+};
+
+export type RunKcalUse = 'estimated' | 'watch';
+
+export type Run = Timestamped & {
+  date: string;
+  durationSec: number;
+  distanceKm: number;
+  rpe: number;
+  avgHr?: number;
+  maxHr?: number;
+  kcalWatch?: number;
+  kcalUse?: RunKcalUse;
+  shinPain?: number;
+  notes?: string;
+  shoeId?: string;
+  programWeek?: number;
+  programSession?: number;
+};
+
+export type Shoe = Timestamped & {
+  name: string;
+  startKm: number;
+  retireKm: number;
 };

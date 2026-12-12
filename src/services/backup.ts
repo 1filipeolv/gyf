@@ -5,9 +5,11 @@ import { CollectionName, getProfile, listDocs, saveDoc } from './db';
 import { photoExists, photoUri } from './photos';
 import { updateProfile } from './profile';
 import { AVATAR_PATH, loadAvatar } from '../utils/avatar';
-import { Activity, BodyWeight, DailyLog, Measurement, ProgressPhoto, Timestamped, UserProfile, Workout } from '../types';
+import { Activity, BodyWeight, DailyLog, Measurement, ProgressPhoto, Run, Shoe, Timestamped, UserProfile, Workout } from '../types';
 import { ACTIVITY_LABELS } from '../constants/activities';
-import { paceText } from '../utils/energy';
+import { paceText, runKcal } from '../utils/energy';
+import { paceLabel } from '../utils/running';
+import { weightOn } from '../utils/balance';
 import { MUSCLE_LABELS } from '../constants/muscles';
 import { SITE_LABELS, SITE_LIST } from '../constants/measurements';
 import { base64ToBytes, bytesToBase64 } from '../utils/base64';
@@ -26,6 +28,8 @@ const COLLECTIONS: CollectionName[] = [
   'attendance',
   'activities',
   'dailyLogs',
+  'runs',
+  'shoes',
 ];
 
 const PROFILE_FIELDS: (keyof UserProfile)[] = [
@@ -45,6 +49,9 @@ const PROFILE_FIELDS: (keyof UserProfile)[] = [
   'photoPending',
   'effortLevel',
   'weeklyLossKg',
+  'runStartDate',
+  'runHrMax',
+  'runDays',
 ];
 
 type BackupData = {
@@ -84,7 +91,7 @@ export async function exportJson(uid: string) {
   await share(uri, 'application/json', 'Exportar dados');
 }
 
-export type CsvKind = 'workouts' | 'weights' | 'measurements' | 'activities' | 'dailyLogs';
+export type CsvKind = 'workouts' | 'weights' | 'measurements' | 'activities' | 'dailyLogs' | 'runs';
 
 export async function exportCsv(uid: string, kind: CsvKind) {
   let csv = '';
@@ -141,6 +148,38 @@ export async function exportCsv(uid: string, kind: CsvKind) {
       ])
     );
     name = 'atividades';
+  } else if (kind === 'runs') {
+    const [list, shoes, weights] = await Promise.all([
+      listDocs<Run>(uid, 'runs'),
+      listDocs<Shoe>(uid, 'shoes'),
+      listDocs<BodyWeight>(uid, 'bodyWeights'),
+    ]);
+    const sorted = list.sort((a, b) => a.date.localeCompare(b.date));
+    csv = toCsv(
+      ['Data', 'Duração (min)', 'Distância (km)', 'Ritmo', 'Esforço (1-10)', 'FC média', 'FC máx', 'Kcal do relógio', 'Kcal estimada', 'Kcal usada', 'Dor na canela (0-10)', 'Tênis', 'Semana do programa', 'Sessão do programa', 'Notas'],
+      sorted.map((r) => {
+        const w = weightOn(weights, r.date);
+        const est = w ? runKcal(w, r.distanceKm, r.durationSec).kcal : undefined;
+        return [
+          formatDateBR(r.date),
+          Math.round((r.durationSec / 60) * 10) / 10,
+          r.distanceKm,
+          paceLabel(r.durationSec, r.distanceKm),
+          r.rpe,
+          r.avgHr,
+          r.maxHr,
+          r.kcalWatch,
+          est,
+          r.kcalUse === 'watch' && r.kcalWatch ? r.kcalWatch : est,
+          r.shinPain,
+          shoes.find((s) => s.id === r.shoeId)?.name,
+          r.programWeek,
+          r.programSession,
+          r.notes,
+        ];
+      })
+    );
+    name = 'corridas';
   } else if (kind === 'dailyLogs') {
     const list = (await listDocs<DailyLog>(uid, 'dailyLogs')).sort((a, b) => a.date.localeCompare(b.date));
     csv = toCsv(

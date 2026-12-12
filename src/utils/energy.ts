@@ -1,4 +1,4 @@
-import { CardioType, EffortLevel } from '../types';
+import { CardioType, EffortLevel, Run } from '../types';
 import { DEFAULT_EFFORT, EFFORT_MET, MAX_DEFICIT_PCT } from '../constants/effort';
 
 const RUN_POINTS: [number, number][] = [
@@ -173,4 +173,35 @@ export function buildTargets(goal: GoalKey, base: number, weightKg: number, bmr:
     flooredToBmr: false,
     plan,
   };
+}
+
+export const RUN_NET_KCAL_PER_KG_KM = 1;
+export const WALK_NET_KCAL_PER_KG_KM = 0.5;
+export const RUN_FACTOR_WALK_KMH = 5;
+export const RUN_FACTOR_RUN_KMH = 8;
+export const RUN_KCAL_BAND = 0.2;
+
+export type RunKcal = { kcal: number; low: number; high: number };
+
+export function runFactor(durationSec: number, distanceKm: number): number {
+  const v = speedKmh(durationSec / 60, distanceKm);
+  if (v === null || v >= RUN_FACTOR_RUN_KMH) return RUN_NET_KCAL_PER_KG_KM;
+  if (v <= RUN_FACTOR_WALK_KMH) return WALK_NET_KCAL_PER_KG_KM;
+  const t = (v - RUN_FACTOR_WALK_KMH) / (RUN_FACTOR_RUN_KMH - RUN_FACTOR_WALK_KMH);
+  return WALK_NET_KCAL_PER_KG_KM + t * (RUN_NET_KCAL_PER_KG_KM - WALK_NET_KCAL_PER_KG_KM);
+}
+
+export function runKcal(weightKg: number, distanceKm: number, durationSec: number): RunKcal {
+  if (!(weightKg > 0) || !(distanceKm > 0)) return { kcal: 0, low: 0, high: 0 };
+  const kcal = weightKg * distanceKm * runFactor(durationSec, distanceKm);
+  return {
+    kcal: Math.round(kcal),
+    low: Math.round(kcal * (1 - RUN_KCAL_BAND)),
+    high: Math.round(kcal * (1 + RUN_KCAL_BAND)),
+  };
+}
+
+export function runKcalUsed(run: Pick<Run, 'distanceKm' | 'durationSec' | 'kcalWatch' | 'kcalUse'>, weightKg: number): number {
+  if (run.kcalUse === 'watch' && run.kcalWatch && run.kcalWatch > 0) return Math.round(run.kcalWatch);
+  return runKcal(weightKg, run.distanceKm, run.durationSec).kcal;
 }

@@ -1,4 +1,4 @@
-import { Activity, BodyWeight, DailyLog, UserProfile, Workout } from '../types';
+import { Activity, BodyWeight, DailyLog, Run, UserProfile, Workout } from '../types';
 import { addDays, fromDateKey } from './date';
 import { DEFAULT_LOSS } from '../constants/effort';
 import {
@@ -9,6 +9,7 @@ import {
   bmrMifflin,
   coveredSteps,
   KCAL_PER_KG,
+  runKcalUsed,
   stepsKcal,
   uncertaintyBand,
   workoutKcal,
@@ -21,6 +22,7 @@ export type EnergyInputs = {
   workouts: Workout[];
   activities: Activity[];
   dailyLogs: DailyLog[];
+  runs?: Run[];
 };
 
 export type ProfileBasics = { sex: 'male' | 'female'; birthDate: string; heightCm: number };
@@ -53,6 +55,7 @@ export type DayEnergy = {
   bmr: number;
   workout: number;
   activity: number;
+  run: number;
   steps: number;
   stepsCounted: number;
   total: number;
@@ -72,12 +75,16 @@ export function dayEnergy(date: string, inp: EnergyInputs): DayEnergy | null {
     .reduce((a, w) => a + workoutKcal(w.durationSec, weightKg, effortMet(inp.profile?.effortLevel)), 0);
   const acts = inp.activities.filter((a) => a.date === date);
   const activity = acts.reduce((a, x) => a + x.kcal, 0);
+  const dayRuns = (inp.runs ?? []).filter((r) => r.date === date);
+  const run = dayRuns.reduce((a, r) => a + runKcalUsed(r, weightKg), 0);
   const log = inp.dailyLogs.find((l) => l.date === date);
   const steps = log?.steps ?? 0;
-  const covered = acts.reduce((a, x) => a + coveredSteps(x.type, x.durationMin, x.distanceKm), 0);
+  const covered =
+    acts.reduce((a, x) => a + coveredSteps(x.type, x.durationMin, x.distanceKm), 0) +
+    dayRuns.reduce((a, r) => a + coveredSteps('run', r.durationSec / 60, r.distanceKm), 0);
   const stepsCounted = Math.max(0, steps - covered);
   const stepsK = stepsCounted > 0 ? stepsKcal(stepsCounted, weightKg) : 0;
-  const total = bmr + workout + activity + stepsK;
+  const total = bmr + workout + activity + run + stepsK;
   const intake = log?.kcal ?? null;
   return {
     date,
@@ -85,6 +92,7 @@ export function dayEnergy(date: string, inp: EnergyInputs): DayEnergy | null {
     bmr,
     workout,
     activity,
+    run,
     steps: stepsK,
     stepsCounted,
     total,

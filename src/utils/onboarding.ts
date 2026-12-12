@@ -14,6 +14,8 @@ export const RESET_COLLECTIONS = [
   'attendance',
   'activities',
   'dailyLogs',
+  'runs',
+  'shoes',
 ] as const;
 
 export const KEEP_KEY_PREFIXES = ['firebase:'];
