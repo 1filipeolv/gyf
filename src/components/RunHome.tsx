@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,6 +11,8 @@ import Card from './Card';
 import Chip from './Chip';
 import ListRow from './ListRow';
 import ProgressRing from './ProgressRing';
+import RunIntro from './RunIntro';
+import Tutorial from './Tutorial';
 import Text from './Text';
 import { useAuth } from '../contexts/AuthContext';
 import { RunData } from '../hooks/useRunData';
@@ -16,7 +20,9 @@ import { updateProfile } from '../services/profile';
 import { RootStackParamList } from '../navigation/types';
 import { RUN_PROGRAM_WEEKS, RUN_SESSIONS_PER_WEEK, ROLE_LABELS } from '../constants/runProgram';
 import { fromDateKey, toDateKey } from '../utils/date';
-import { getProgramWeek, nextSession, programState, sessionRunSec, sessionSec } from '../utils/running';
+import { getProgramWeek, needsIntro, nextSession, programState, sessionRunSec, sessionSec, shinAlert, shoeAlerts } from '../utils/running';
+import { markTipRead, readShoeAlert, readTipRead } from '../utils/runPrefs';
+import { RUN_INTRO_KEY } from '../utils/tutorial';
 import { describeSession, fmtSec, painNotice } from '../utils/runUi';
 import { colors, spacing } from '../theme';
 
@@ -31,6 +37,19 @@ export default function RunHome({ data, top }: Props) {
   const { profile, runs } = data;
   const [viewWeek, setViewWeek] = useState<number | null>(null);
   const [starting, setStarting] = useState(false);
+  const [introRaw, setIntroRaw] = useState<string | null | undefined>(undefined);
+  const [tipRead, setTipRead] = useState(false);
+  const [shoeOn, setShoeOn] = useState(true);
+
+  const loadIntro = () =>
+    AsyncStorage.getItem(RUN_INTRO_KEY)
+      .then(setIntroRaw)
+      .catch(() => setIntroRaw(null));
+
+  useEffect(() => {
+    loadIntro();
+    readShoeAlert().then(setShoeOn);
+  }, []);
 
   const state = useMemo(() => programState(runs, profile?.runStartDate, today), [runs, profile?.runStartDate, today]);
   const next = useMemo(() => nextSession(state, today, profile?.runDays), [state, today, profile?.runDays]);
@@ -40,6 +59,15 @@ export default function RunHome({ data, top }: Props) {
   const week = getProgramWeek(shownWeek);
   const session = week.sessions[sessionIdx - 1];
   const done = state.sessionsDone.length;
+  const tipWeek = getProgramWeek(state.week).week;
+
+  useEffect(() => {
+    setTipRead(false);
+    readTipRead(tipWeek).then(setTipRead);
+  }, [tipWeek]);
+
+  const shin = useMemo(() => shinAlert(runs), [runs]);
+  const shoes = useMemo(() => shoeAlerts(data.shoes, runs), [data.shoes, runs]);
 
   const start = async () => {
     if (!user) return;
@@ -57,8 +85,32 @@ export default function RunHome({ data, top }: Props) {
   const verdict = state.lastVerdict;
   const stopText = painNotice(5)?.text ?? '';
 
+  const introActive = introRaw !== undefined && needsIntro(introRaw, !!profile?.runStartDate || runs.length > 0);
+
+  if (introRaw === undefined) {
+    return (
+      <ScreenContainer title="Treino" avatar>
+        {top}
+        <ActivityIndicator color={colors.primary} size="large" style={styles.gap} />
+      </ScreenContainer>
+    );
+  }
+
+  if (introActive) {
+    return (
+      <ScreenContainer title="Treino" subtitle="Programa de corrida" avatar>
+        {top}
+        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <RunIntro data={data} onDone={loadIntro} />
+          <View style={styles.end} />
+        </ScrollView>
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer title="Treino" subtitle={state.started ? `Semana ${state.week} do programa de corrida` : 'Programa de corrida'} avatar>
+      <Tutorial id="run" />
       {top}
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {!state.started && (
@@ -71,6 +123,8 @@ export default function RunHome({ data, top }: Props) {
           </Card>
         )}
 
+        {!!shin && !(shin.stop && state.stopped) && <Banner kind="warning" title="Atenção na canela" text={shin.text} />}
+        {shoeOn && shoes.map((a) => <Banner key={a.id} kind={a.worn ? 'warning' : 'info'} text={a.text} />)}
         {state.started && state.stopped && <Banner kind="warning" title="Pausa na corrida" text={stopText} />}
         {state.started && state.finished && <Banner kind="success" text="Programa concluído. Você chegou aos 30 minutos seguidos." />}
         {state.started && !state.stopped && verdict && verdict.reasons.length > 0 && <Banner kind="warning" text={verdict.reasons[0]} />}
@@ -124,6 +178,25 @@ export default function RunHome({ data, top }: Props) {
             <Text variant="body" style={styles.hint}>
               {week.tip}
             </Text>
+            {tipRead ? (
+              <Text variant="caption" style={{ color: colors.success, fontWeight: '700' }}>
+                ✓ Dica lida
+              </Text>
+            ) : (
+              <Button
+                title="Marcar como lida"
+                variant="secondary"
+                onPress={() => {
+                  setTipRead(true);
+                  markTipRead(tipWeek);
+                }}
+              />
+            )}
+            <Pressable onPress={() => nav.navigate('RunLearn')} style={styles.learn} hitSlop={8}>
+              <Text variant="label" tone="primary">
+                Quer saber mais? Aprender corrida ›
+              </Text>
+            </Pressable>
           </Card>
         )}
 
@@ -141,6 +214,7 @@ export default function RunHome({ data, top }: Props) {
         )}
 
         <Button title="Registrar corrida" variant="secondary" onPress={() => nav.navigate('RunForm')} style={styles.gap} />
+        <ListRow icon="book-outline" title="Aprender corrida" detail="Pisada, canela, tênis, calor e mais" onPress={() => nav.navigate('RunLearn')} />
         <ListRow icon="time-outline" title="Histórico de corridas" detail="Todas as corridas e o resumo da semana" onPress={() => nav.navigate('RunHistory')} />
         <View style={styles.end} />
       </ScrollView>
@@ -158,4 +232,5 @@ const styles = StyleSheet.create({
   chips: { flexGrow: 0, marginBottom: spacing.md },
   gap: { marginBottom: spacing.md },
   end: { height: spacing.xl },
+  learn: { minHeight: 44, justifyContent: 'center', marginTop: spacing.xs },
 });

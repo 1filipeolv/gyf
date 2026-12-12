@@ -5,6 +5,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import CheckinReminderCard from '../components/CheckinReminderCard';
 import DailyReminderCard from '../components/DailyReminderCard';
 import FoodReminderCard from '../components/FoodReminderCard';
+import RunReminderCard from '../components/RunReminderCard';
 import ListRow from '../components/ListRow';
 import SectionTitle from '../components/SectionTitle';
 import { RootStackParamList } from '../navigation/types';
@@ -20,6 +21,8 @@ export default function RemindersScreen() {
       <FoodReminderCard />
       <SectionTitle title="Passos e sono" />
       <DailyReminderCard />
+      <SectionTitle title="Corrida" />
+      <RunReminderCard />
       <SectionTitle title="Água" />
       <ListRow icon="water-outline" title="Lembretes de água" detail="Janela e meta de copos" onPress={() => nav.navigate('Water')} />
       <View style={{ height: spacing.xl }} />

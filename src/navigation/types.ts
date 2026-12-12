@@ -39,6 +39,8 @@ export type RootStackParamList = {
   RunForm: { runId?: string; durationSec?: number; week?: number; session?: number } | undefined;
   RunHistory: undefined;
   RunDetail: { runId: string };
+  RunLearn: undefined;
+  RunLearnDetail: { id: string };
 };
 
 export type AuthStackParamList = {

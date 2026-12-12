@@ -266,3 +266,66 @@ export function runDoc(r: RunInput) {
     ...(r.programSession ? { programSession: r.programSession } : {}),
   };
 }
+
+export type ShinAlert = { stop: boolean; text: string };
+
+export function shinAlert(runs: Run[]): ShinAlert | null {
+  const last = [...runs]
+    .filter((r) => typeof r.shinPain === 'number')
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+    .slice(0, 2);
+  if (last.length < 2 || !last.every((r) => (r.shinPain as number) >= PAIN_REPEAT_MIN)) return null;
+  if (last.some((r) => (r.shinPain as number) >= PAIN_STOP_MIN)) {
+    return { stop: true, text: 'Dor forte na canela. Pare de correr e procure um fisioterapeuta ou médico. Este app não faz diagnóstico.' };
+  }
+  return {
+    stop: false,
+    text: 'Atenção na canela. Duas corridas seguidas com dor de 3 ou mais. Reduza a carga e repita a semana. Se continuar, procure um fisioterapeuta ou médico. Este app não faz diagnóstico.',
+  };
+}
+
+export const SHOE_NEAR_PCT = 0.9;
+
+export type ShoeAlert = { id: string; worn: boolean; text: string };
+
+const kmText = (km: number) => String(Math.round(km)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+export function shoeAlerts(shoes: Shoe[], runs: Run[]): ShoeAlert[] {
+  return shoes
+    .filter((s) => s.retireKm > 0)
+    .map((s) => ({ s, st: shoeStatus(s, runs) }))
+    .filter(({ st }) => st.pct >= SHOE_NEAR_PCT)
+    .map(({ s, st }) => ({
+      id: s.id,
+      worn: st.worn,
+      text: st.worn
+        ? `Hora de trocar o tênis. "${s.name}" chegou a ${kmText(st.km)} de ${kmText(s.retireKm)} km.`
+        : `Hora de pensar em trocar o tênis. "${s.name}" está com ${kmText(st.km)} de ${kmText(s.retireKm)} km (${Math.round(st.pct * 100)}%).`,
+    }));
+}
+
+export type IntroState = { step: number; signals: number[]; level: number | null; days: number[]; hour: number; shoeName: string; shoeStart: string; shoeRetire: string };
+
+export const INTRO_STEPS = 5;
+export const INTRO_DEFAULT: IntroState = { step: 0, signals: [], level: null, days: RUN_DEFAULT_DAYS, hour: 7, shoeName: '', shoeStart: '0', shoeRetire: '600' };
+
+export function parseIntro(raw: string | null): 'done' | IntroState | null {
+  if (raw === null) return null;
+  if (raw === 'done') return 'done';
+  if (raw === 'redo') return { ...INTRO_DEFAULT };
+  try {
+    const v = JSON.parse(raw);
+    return { ...INTRO_DEFAULT, ...v, step: Math.min(INTRO_STEPS - 1, Math.max(0, Number(v?.step) || 0)) };
+  } catch {
+    return { ...INTRO_DEFAULT };
+  }
+}
+
+export const needsIntro = (raw: string | null, hasProgram: boolean): boolean => {
+  const p = parseIntro(raw);
+  if (p === 'done') return false;
+  if (p === null) return !hasProgram;
+  return true;
+};
+
+export const sortRunDays = (days: number[]): number[] => [...days].sort((a, b) => dayOffset(a) - dayOffset(b));

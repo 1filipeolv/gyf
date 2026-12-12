@@ -26,6 +26,11 @@ export const TUTORIALS = {
     { title: 'Como preencher', text: 'Digite os passos que o relógio ou o celular mostra, ou use os botões +1.000. No sono, use − e + de meia em meia hora. Salva sozinho.' },
     { title: 'Para que serve', text: 'Os passos do dia entram no Balanço de calorias. Os gráficos de 14 dias mostram a sua constância. O perfil e os ajustes ficam na bolinha no canto da tela.' },
   ],
+  run: [
+    { title: 'Corrida: seu programa', text: 'Aqui você vê a corrida de hoje, em palavras simples, e quantas já fez nesta semana. Toque em Iniciar para a sessão guiada, que avisa cada troca de trote e caminhada.' },
+    { title: 'O que preencher', text: 'Depois de correr, registre distância, tempo e esforço de 1 a 10. A dor na canela entra na decisão de avançar de semana. FC, kcal do relógio e tênis são opcionais.' },
+    { title: 'Quando parar', text: 'Dor forte, dor no peito, tontura ou falta de ar fora do normal: pare e procure um profissional. O app não faz diagnóstico.' },
+  ],
   checkin: [
     { title: 'Check-in da semana', text: 'Todo domingo registre o seu peso. As medidas são opcionais, mas ajudam muito nos gráficos e na análise.' },
     { title: 'Só o peso é obrigatório', text: 'Nas medidas, preencha o que quiser. Campo vazio não apaga nada.' },

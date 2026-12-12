@@ -40,6 +40,8 @@ import RunGuidedScreen from '../screens/RunGuidedScreen';
 import RunFormScreen from '../screens/RunFormScreen';
 import RunHistoryScreen from '../screens/RunHistoryScreen';
 import RunDetailScreen from '../screens/RunDetailScreen';
+import RunLearnScreen from '../screens/RunLearnScreen';
+import RunLearnDetailScreen from '../screens/RunLearnDetailScreen';
 import { evaluateGate } from '../services/onboarding';
 import { setGate, useGate } from '../utils/onboardingGate';
 
@@ -135,6 +137,8 @@ export default function RootNavigator() {
           <Stack.Screen name="RunForm" component={RunFormScreen} options={{ headerShown: true, title: 'Registrar corrida' }} />
           <Stack.Screen name="RunHistory" component={RunHistoryScreen} options={{ headerShown: true, title: 'Corridas' }} />
           <Stack.Screen name="RunDetail" component={RunDetailScreen} options={{ headerShown: true, title: 'Corrida' }} />
+          <Stack.Screen name="RunLearn" component={RunLearnScreen} options={{ headerShown: true, title: 'Aprender corrida' }} />
+          <Stack.Screen name="RunLearnDetail" component={RunLearnDetailScreen} options={{ headerShown: true, title: 'Aprender' }} />
         </Stack.Navigator>
       ) : (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>

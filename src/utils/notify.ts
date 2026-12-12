@@ -170,3 +170,29 @@ export const scheduleCheckinReminder = (hour = 9) =>
       },
     });
   });
+
+const RUN_PREFIX = 'run-reminder-';
+
+export const cancelRunReminders = () =>
+  enqueue(async () => {
+    for (let d = 1; d <= 7; d++) await Notifications.cancelScheduledNotificationAsync(RUN_PREFIX + d).catch(() => {});
+  });
+
+export const scheduleRunReminders = (weekdays: number[], hour: number) =>
+  enqueue(async () => {
+    for (let d = 1; d <= 7; d++) await Notifications.cancelScheduledNotificationAsync(RUN_PREFIX + d).catch(() => {});
+    for (const wd of weekdays) {
+      const weekday = wd + 1;
+      await Notifications.scheduleNotificationAsync({
+        identifier: RUN_PREFIX + weekday,
+        content: { title: 'Dia de corrida', body: 'Hoje é dia de corrida. Leve e sem pressa.' },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+          weekday,
+          hour,
+          minute: 0,
+          channelId: REMINDER_CHANNEL,
+        },
+      });
+    }
+  });
