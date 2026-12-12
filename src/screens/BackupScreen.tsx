@@ -78,7 +78,7 @@ export default function BackupScreen() {
               await dash.reload();
               Alert.alert(
                 'Backup restaurado',
-                `Treinos: ${r.workouts}\nPeso: ${r.bodyWeights}\nMedições: ${r.measurements}\nRotinas: ${r.routines}\nExercícios: ${r.exercises}\nFotos: ${r.progressPhotos} (${r.photos} arquivos)\nAnálises: ${r.analyses}\nPresenças: ${r.attendance ?? 0}\nAtividades: ${r.activities ?? 0}\nRegistros diários (passos, sono, alimentação, água): ${r.dailyLogs ?? 0}`
+                `Treinos: ${r.workouts}\nPeso: ${r.bodyWeights}\nMedições: ${r.measurements}\nRotinas: ${r.routines}\nExercícios: ${r.exercises}\nFotos: ${r.progressPhotos} (${r.photos} arquivos)\nAnálises: ${r.analyses}\nPresenças: ${r.attendance ?? 0}\nAtividades: ${r.activities ?? 0}\nCorridas: ${r.runs ?? 0}\nTênis: ${r.shoes ?? 0}\nRegistros diários (passos, sono, alimentação, água): ${r.dailyLogs ?? 0}`
               );
             }),
         },

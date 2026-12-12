@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons } from '@expo/vector-icons';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -21,6 +23,7 @@ import { RootStackParamList } from '../navigation/types';
 import { Run, RunKcalUse, Shoe, UserProfile } from '../types';
 import { addDays, formatDateBR, toDateKey } from '../utils/date';
 import { mmss, painNotice, parseDuration, rpeLegend, runSummary } from '../utils/runUi';
+import { ImportError, STRAVA_APP_URL, STRAVA_WEB_URL, formFill, parseActivityFile } from '../utils/activityFile';
 import { parseNum } from '../utils/workout';
 import { toast } from '../utils/toast';
 import { colors, radius, spacing, touch } from '../theme';
@@ -55,7 +58,9 @@ export default function RunFormScreen() {
   const [shoeRetire, setShoeRetire] = useState('600');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Run | null>(null);
-  const originalDate = existing?.date;
+  const [importMsg, setImportMsg] = useState<{ kind: 'info' | 'warning'; title?: string; text: string } | null>(null);
+  const [importedDate, setImportedDate] = useState<string | undefined>();
+  const originalDate = existing?.date ?? importedDate;
 
   useEffect(() => {
     if (!user) return;
@@ -85,6 +90,45 @@ export default function RunFormScreen() {
       } else if (s.length === 1) setShoeId(s[0].id);
     })();
   }, [user, params.runId]);
+
+  const importFile = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+      if (res.canceled || !res.assets?.length) return;
+      const asset = res.assets[0];
+      const text = await FileSystem.readAsStringAsync(asset.uri, { encoding: FileSystem.EncodingType.UTF8 });
+      const p = parseActivityFile(text, asset.name);
+      const fill = formFill(p);
+      setDate(fill.date);
+      setImportedDate(fill.date);
+      setDistance(fill.distance);
+      setDuration(fill.duration);
+      setAvgHr(fill.avgHr);
+      setMaxHr(fill.maxHr);
+      if (fill.avgHr || fill.maxHr) setMore(true);
+      const notes = [p.notRun ? `Esta atividade parece ser de ${p.sport}, não de corrida.` : '', p.durationNote ?? ''].filter(Boolean).join(' ');
+      setImportMsg({
+        kind: p.notRun ? 'warning' : 'info',
+        title: `Arquivo lido (${p.format.toUpperCase()})`,
+        text: `Confira os números antes de salvar. O esforço (1 a 10) e a dor na canela você escolhe.${notes ? ' ' + notes : ''}`,
+      });
+    } catch (e) {
+      const why = e instanceof ImportError ? e.message : 'Não consegui ler este arquivo. Use um .gpx ou .tcx exportado do Strava ou do relógio.';
+      setImportMsg({ kind: 'warning', title: 'Não deu para importar', text: `${why} Nada foi alterado.` });
+    }
+  };
+
+  const openStrava = async () => {
+    try {
+      await Linking.openURL(STRAVA_APP_URL);
+    } catch {
+      try {
+        await Linking.openURL(STRAVA_WEB_URL);
+      } catch {
+        toast.error('Não foi possível abrir o Strava.');
+      }
+    }
+  };
 
   const addShoe = async () => {
     if (!user) return;
@@ -229,6 +273,17 @@ export default function RunFormScreen() {
           </Text>
         )}
 
+        {!existing && (
+          <View style={styles.importBox}>
+            <Button title="Importar arquivo (.gpx ou .tcx)" variant="secondary" onPress={importFile} />
+            <Button title="Abrir o Strava" variant="ghost" onPress={openStrava} />
+            <Text variant="caption" tone="muted">
+              Para exportar: no site do Strava, abra a atividade e procure Exportar GPX. Arquivos .fit ainda não são aceitos.
+            </Text>
+            {importMsg && <Banner kind={importMsg.kind} title={importMsg.title} text={importMsg.text} style={styles.top} />}
+          </View>
+        )}
+
         <Text variant="label" tone="muted" style={styles.label}>
           Dia
         </Text>
@@ -314,6 +369,7 @@ export default function RunFormScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { marginBottom: spacing.md },
+  importBox: { marginTop: spacing.md, gap: spacing.xs },
   label: { marginTop: spacing.md, marginBottom: spacing.xs },
   hint: { marginTop: spacing.sm },
   top: { marginTop: spacing.md, marginBottom: 0 },
