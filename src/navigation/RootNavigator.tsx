@@ -36,6 +36,10 @@ import CheckinScreen from '../screens/CheckinScreen';
 import BalanceScreen from '../screens/BalanceScreen';
 import RealExpenditureScreen from '../screens/RealExpenditureScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
+import RunGuidedScreen from '../screens/RunGuidedScreen';
+import RunFormScreen from '../screens/RunFormScreen';
+import RunHistoryScreen from '../screens/RunHistoryScreen';
+import RunDetailScreen from '../screens/RunDetailScreen';
 import { evaluateGate } from '../services/onboarding';
 import { setGate, useGate } from '../utils/onboardingGate';
 
@@ -127,6 +131,10 @@ export default function RootNavigator() {
           <Stack.Screen name="RealExpenditure" component={RealExpenditureScreen} options={{ headerShown: true, title: 'Gasto real' }} />
           <Stack.Screen name="AnalysisHistory" component={AnalysisHistoryScreen} options={{ headerShown: true, title: 'Análises anteriores' }} />
           <Stack.Screen name="AnalysisDetail" component={AnalysisDetailScreen} options={{ headerShown: true, title: 'Análise' }} />
+          <Stack.Screen name="RunGuided" component={RunGuidedScreen} options={{ headerShown: true, title: 'Sessão guiada', gestureEnabled: false }} />
+          <Stack.Screen name="RunForm" component={RunFormScreen} options={{ headerShown: true, title: 'Registrar corrida' }} />
+          <Stack.Screen name="RunHistory" component={RunHistoryScreen} options={{ headerShown: true, title: 'Corridas' }} />
+          <Stack.Screen name="RunDetail" component={RunDetailScreen} options={{ headerShown: true, title: 'Corrida' }} />
         </Stack.Navigator>
       ) : (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>

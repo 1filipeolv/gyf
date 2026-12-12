@@ -35,6 +35,10 @@ export type RootStackParamList = {
   RealExpenditure: undefined;
   AnalysisHistory: undefined;
   AnalysisDetail: { analysis: Analysis };
+  RunGuided: { week: number; session: number };
+  RunForm: { runId?: string; durationSec?: number; week?: number; session?: number } | undefined;
+  RunHistory: undefined;
+  RunDetail: { runId: string };
 };
 
 export type AuthStackParamList = {

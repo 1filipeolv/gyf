@@ -34,7 +34,9 @@ const WEEKDAY_SHORT_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const range = (r: Routine['exercises'][number]) =>
   `${r.targetSets}x${r.targetRepsMin === r.targetRepsMax ? r.targetRepsMin : `${r.targetRepsMin}-${r.targetRepsMax}`}`;
 
-export default function WorkoutHome() {
+type HomeProps = { top?: React.ReactNode };
+
+export default function WorkoutHome({ top }: HomeProps) {
   const { user } = useAuth();
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { start, startFromRoutine } = useWorkout();
@@ -88,6 +90,7 @@ export default function WorkoutHome() {
   return (
     <ScreenContainer title="Treino" subtitle={plan && hasPlan ? plan.name : undefined} avatar>
       <Tutorial id="workout" />
+      {top}
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <CheckinBanner />
         <ProgramBanner />

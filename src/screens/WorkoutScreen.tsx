@@ -3,7 +3,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { toast } from '../utils/toast';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../components/ScreenContainer';
-import WorkoutHome from '../components/WorkoutHome';
+import TrainingTab from '../components/TrainingTab';
 import Button from '../components/Button';
 import ExerciseCard from '../components/ExerciseCard';
 import ExercisePickerModal from '../components/ExercisePickerModal';
@@ -30,7 +30,7 @@ export default function WorkoutScreen() {
     };
   }, [!!active]);
 
-  if (!active) return <WorkoutHome />;
+  if (!active) return <TrainingTab />;
 
   const sets = active.exercises.flatMap((e) => e.sets);
   const done = sets.filter((s) => s.completed).length;

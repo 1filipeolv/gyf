@@ -169,6 +169,11 @@ const doneSessions = (weekRuns: Run[]): number[] => {
   return [...used].sort((a, b) => a - b);
 };
 
+const declaredWeek = (list: Run[], fallback: number): number => {
+  const w = list.map((x) => x.programWeek).filter((x): x is number => typeof x === 'number' && x >= 1 && x <= RUN_PROGRAM_WEEKS);
+  return w.length ? Math.max(...w) : fallback;
+};
+
 export function programState(runs: Run[], startDate: string | undefined, today: string): ProgramState {
   const currentStart = weekStartKey(today);
   if (!startDate || startDate > weekEndKey(currentStart)) {
@@ -181,6 +186,7 @@ export function programState(runs: Run[], startDate: string | undefined, today: 
   for (let ws = weekStartKey(startDate); ws < currentStart; ws = addDays(ws, 7)) {
     const list = runsInWeek(runs, ws);
     if (!list.length) continue;
+    week = declaredWeek(list, week);
     const v = evaluateWeek(list, streaks);
     last = v;
     streaks = { pain: v.painMid ? streaks.pain + 1 : 0, incomplete: v.incomplete ? streaks.incomplete + 1 : 0 };
@@ -193,6 +199,7 @@ export function programState(runs: Run[], startDate: string | undefined, today: 
     }
   }
   const cur = runsInWeek(runs, currentStart);
+  if (cur.length) week = declaredWeek(cur, week);
   const curVerdict = cur.length ? evaluateWeek(cur, streaks) : null;
   return {
     started: true,
