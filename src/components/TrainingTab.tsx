@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import ScreenContainer from './ScreenContainer';
 import WorkoutHome from './WorkoutHome';
 import RunHome from './RunHome';
+import WeekHome from './WeekHome';
 import ModeSwitch, { TrainMode } from './ModeSwitch';
 import { useRunData } from '../hooks/useRunData';
 import { normalizeRunDays } from '../utils/running';
@@ -32,5 +33,6 @@ export default function TrainingTab() {
   };
   const top = <ModeSwitch mode={current} onChange={change} />;
 
+  if (current === 'week') return <WeekHome data={data} top={top} />;
   return current === 'run' ? <RunHome data={data} top={top} /> : <WorkoutHome top={top} />;
 }

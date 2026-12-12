@@ -28,6 +28,7 @@ import { foodBadge, foodDay, monthStartKey, nextLoggedAt, periodBalance, weekSta
 import { macroKcal, macroKcalGap, parseMacros } from '../utils/nutrition';
 import { parseNum } from '../utils/workout';
 import { addDays, formatDateBR, toDateKey } from '../utils/date';
+import { dayEnergy, runNote } from '../utils/balance';
 import { toast } from '../utils/toast';
 import { haptic } from '../utils/haptics';
 import { colors, radius, spacing } from '../theme';
@@ -45,6 +46,10 @@ export default function FoodHomeScreen() {
   const { user } = useAuth();
   const dash = useDashboard();
   const target = useTargets(dash);
+  const runLine = useMemo(() => {
+    const e = dayEnergy(toDateKey(), dash);
+    return e ? runNote(e) : null;
+  }, [dash]);
   const today = toDateKey();
   const tk = target?.kcal ?? null;
   const logs = dash.dailyLogs;
@@ -177,6 +182,11 @@ export default function FoodHomeScreen() {
               <Text variant="caption" tone="muted">
                 {todayLine}
               </Text>
+              {!!runLine && (
+                <Text variant="caption" tone="muted">
+                  {runLine}
+                </Text>
+              )}
               <View style={styles.badge}>
                 <FoodBadge kind={todayBadge} late={todayFd.late} />
               </View>

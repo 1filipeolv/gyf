@@ -33,6 +33,8 @@ import { streakWeeks } from '../utils/dashboard';
 import { weekSummary } from '../utils/balance';
 import { geminiText } from '../utils/geminiSummary';
 import { weeklyReading } from '../utils/weeklyReading';
+import RunEvoBody from '../components/RunEvoBody';
+import { runBlock } from '../utils/runEvolution';
 import { programState } from '../utils/onboarding';
 import { exerciseOptions, fatEstimate, fatLost, measureDiffs, milestones, strengthSeries, strengthSummary, weightProgress } from '../utils/progress';
 import { countPRs } from '../utils/stats';
@@ -68,7 +70,7 @@ export default function EvolutionScreen() {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState('');
 
-  const { profile, workouts, weights, measurements, photos, activities, dailyLogs, planTarget, loading } = dash;
+  const { profile, workouts, weights, measurements, photos, activities, dailyLogs, runs, planTarget, loading } = dash;
   const weeklyTarget = planTarget ?? profile?.weeklyFrequencyTarget ?? 3;
   const goal = profile?.goal;
 
@@ -79,11 +81,12 @@ export default function EvolutionScreen() {
         weights,
         measurements,
         dailyLogs,
+        runs,
         weeklyTarget,
         kcalTarget: target?.kcal ?? null,
         today: toDateKey(),
       }),
-    [workouts, weights, measurements, dailyLogs, weeklyTarget, target]
+    [workouts, weights, measurements, dailyLogs, runs, weeklyTarget, target]
   );
   const today = toDateKey();
   const cmp = useMemo(() => compareLastWeeks(rows), [rows]);
@@ -97,7 +100,8 @@ export default function EvolutionScreen() {
   const exSum = useMemo(() => (exSel ? strengthSummary(workouts, exSel, today) : null), [workouts, exSel, today]);
   const diffs = useMemo(() => measureDiffs(measurements), [measurements]);
   const marks = useMemo(() => milestones({ weights, workouts, weeklyTarget, targetKg: profile?.targetWeightKg }), [weights, workouts, weeklyTarget, profile?.targetWeightKg]);
-  const wk = useMemo(() => weekSummary(today, { profile, weights, workouts, activities, dailyLogs }), [profile, weights, workouts, activities, dailyLogs, today]);
+  const runInfo = useMemo(() => runBlock(runs, profile?.runStartDate, toDateKey()), [runs, profile?.runStartDate]);
+  const wk = useMemo(() => weekSummary(today, { profile, weights, workouts, activities, dailyLogs, runs }), [profile, weights, workouts, activities, dailyLogs, runs, today]);
   const firstPhoto = useMemo(() => photos.reduce((m, p) => (p.date < m ? p.date : m), '9999-12-31'), [photos]);
   const dayOne = profile?.startDate ?? firstPhoto;
   const prog = programState(profile?.startDate, today);
@@ -114,9 +118,9 @@ export default function EvolutionScreen() {
   const reading = useMemo(
     () =>
       rows.length
-        ? weeklyReading({ row: rows[rows.length - 1], prev: rows[rows.length - 2] ?? null, logs: dailyLogs, proteinTarget: target?.proteinG ?? null, deficitReal: wk.deficitReal })
+        ? weeklyReading({ row: rows[rows.length - 1], prev: rows[rows.length - 2] ?? null, logs: dailyLogs, proteinTarget: target?.proteinG ?? null, deficitReal: wk.deficitReal, runs })
         : [],
-    [rows, dailyLogs, target, wk.deficitReal]
+    [rows, dailyLogs, runs, target, wk.deficitReal]
   );
 
   const shareGemini = async () => {
@@ -247,6 +251,10 @@ export default function EvolutionScreen() {
 
         <EvoBlock icon="calendar-outline" title="Frequência" summary={`${rows.length ? rows[rows.length - 1].trainDays : 0} de ${weeklyTarget} treinos nesta semana · ${extras.streak} semanas seguidas`}>
           <FrequencyBody workouts={workouts} activities={activities} weekCount={rows.length ? rows[rows.length - 1].trainDays : 0} weekTarget={weeklyTarget} streak={extras.streak} />
+        </EvoBlock>
+
+        <EvoBlock icon="footsteps-outline" title="Corrida" summary={runInfo.total || runInfo.programWeek !== null ? `${runInfo.programWeek !== null ? `Semana ${runInfo.programWeek} de ${runInfo.programWeeks} · ` : ''}${sg(runInfo.thisWeekKm, 1).replace('+', '')} km nesta semana` : 'Sem corridas ainda'}>
+          <RunEvoBody b={runInfo} />
         </EvoBlock>
 
         <EvoBlock icon="resize-outline" title="Medidas" summary={diffs.length ? `${diffs.length} medidas · cintura ${diffs.find((d) => d.site === 'waist') ? `${sg(diffs.find((d) => d.site === 'waist')!.diff)} cm` : 'sem registro'}` : 'Sem medidas ainda'}>

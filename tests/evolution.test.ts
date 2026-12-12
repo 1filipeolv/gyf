@@ -92,7 +92,7 @@ check('sem delta = neutro', deltaTone('sleep', null, 'fat_loss') === 'neutral');
 const csv = evolutionCsv(rows);
 const lines = csv.split('\r\n');
 check('csv: BOM', csv.charCodeAt(0) === 0xfeff);
-check('csv: separador ; e cabecalho com acento', lines[0].includes('Abdômen (cm)') && lines[0].split(';').length === 15);
+check('csv: separador ; e cabecalho com acento', lines[0].includes('Abdômen (cm)') && lines[0].split(';').length === 17 && lines[0].endsWith('Corrida (km);Corrida (min)'));
 check('csv: uma linha por semana', lines.length === rows.length + 1);
 check('csv: virgula decimal e data BR', lines[2].startsWith('02/11/2026;82;-1;90;95;') || lines[2].startsWith('02/11/2026;82;-1,0'));
 check('csv: sem dado = celula vazia, nunca 0', lines[lines.length - 1].split(';')[1] === '' && lines[lines.length - 1].split(';')[8] === '');

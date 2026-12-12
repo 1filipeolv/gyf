@@ -1,4 +1,4 @@
-import { BodyWeight, DailyLog, Goal, Measurement, MeasurementSite, Workout } from '../types';
+import { BodyWeight, DailyLog, Goal, Measurement, MeasurementSite, Run, Workout } from '../types';
 import { addDays, formatDateBR } from './date';
 import { mondayOf } from './calendar';
 import { periodBalance } from './foodStatus';
@@ -27,6 +27,9 @@ export type WeekRow = {
   stepsDays: number;
   sleepAvg: number | null;
   sleepDays: number;
+  runCount: number;
+  runKm: number | null;
+  runMin: number | null;
 };
 
 export type EvolutionInput = {
@@ -34,6 +37,7 @@ export type EvolutionInput = {
   weights: Pick<BodyWeight, 'date' | 'weightKg' | 'forSunday'>[];
   measurements: Pick<Measurement, 'date' | 'values' | 'forSunday'>[];
   dailyLogs: DailyLog[];
+  runs?: Pick<Run, 'date' | 'distanceKm' | 'durationSec'>[];
   weeklyTarget: number;
   kcalTarget: number | null;
   today: string;
@@ -68,6 +72,7 @@ export function buildWeeks(input: EvolutionInput): WeekRow[] {
       const v = [...ms].reverse().find((m) => !!m.values[s])?.values[s];
       return v ? round(v, 1) : null;
     };
+    const rn = (input.runs ?? []).filter((r) => inWeek(r.date));
     const food = periodBalance(logs, start, end, kcalTarget, today);
 
     rows.push({
@@ -90,6 +95,9 @@ export function buildWeeks(input: EvolutionInput): WeekRow[] {
       stepsDays: pick((l) => l.steps).length,
       sleepAvg: avg(pick((l) => l.sleepHours), 1),
       sleepDays: pick((l) => l.sleepHours).length,
+      runCount: rn.length,
+      runKm: rn.length ? round(rn.reduce((a, r) => a + r.distanceKm, 0), 1) : null,
+      runMin: rn.length ? Math.round(rn.reduce((a, r) => a + r.durationSec, 0) / 60) : null,
     });
   }
 
@@ -99,7 +107,7 @@ export function buildWeeks(input: EvolutionInput): WeekRow[] {
   });
 
   const hasData = (r: WeekRow) =>
-    r.trainDays > 0 || r.weightKg !== null || r.waistCm !== null || r.abdomenCm !== null || r.hipsCm !== null || r.kcalDays > 0 || r.stepsDays > 0 || r.sleepDays > 0;
+    r.trainDays > 0 || r.weightKg !== null || r.waistCm !== null || r.abdomenCm !== null || r.hipsCm !== null || r.kcalDays > 0 || r.stepsDays > 0 || r.sleepDays > 0 || r.runCount > 0;
   const first = rows.findIndex(hasData);
   return first < 0 ? [] : rows.slice(first);
 }
@@ -156,6 +164,8 @@ export function evolutionCsv(rows: WeekRow[]): string {
       'Proteína média (g)',
       'Passos médios',
       'Sono médio (h)',
+      'Corrida (km)',
+      'Corrida (min)',
     ],
     rows.map((r) => [
       formatDateBR(r.start),
@@ -173,6 +183,8 @@ export function evolutionCsv(rows: WeekRow[]): string {
       r.proteinAvg,
       r.stepsAvg,
       r.sleepAvg,
+      r.runKm,
+      r.runMin,
     ])
   );
 }

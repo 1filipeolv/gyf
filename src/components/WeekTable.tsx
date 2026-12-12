@@ -29,6 +29,8 @@ export const WEEK_COLS: Col[] = [
   { key: 'prot', label: 'Proteína (g)', w: 92, get: (r) => big(r.proteinAvg) },
   { key: 'passos', label: 'Passos', w: 76, get: (r) => big(r.stepsAvg) },
   { key: 'sono', label: 'Sono (h)', w: 76, get: (r) => num(r.sleepAvg, 1) },
+  { key: 'corridakm', label: 'Corrida (km)', w: 96, get: (r) => num(r.runKm, 1) },
+  { key: 'corridamin', label: 'Corrida (min)', w: 100, get: (r) => big(r.runMin) },
 ];
 
 type Props = { rows: WeekRow[]; goal?: Goal; onPressRow: (r: WeekRow) => void };

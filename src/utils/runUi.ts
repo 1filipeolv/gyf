@@ -132,4 +132,4 @@ export function runSummary(run: Run, weightKg: number | null, birthDate?: string
   };
 }
 
-export const MODE_LABELS = { workout: 'Musculação', run: 'Corrida' } as const;
+export const MODE_LABELS = { workout: 'Musculação', run: 'Corrida', week: 'Semana' } as const;

@@ -9,6 +9,7 @@ import {
   bmrMifflin,
   coveredSteps,
   KCAL_PER_KG,
+  RUN_KCAL_BAND,
   runKcalUsed,
   stepsKcal,
   uncertaintyBand,
@@ -56,6 +57,7 @@ export type DayEnergy = {
   workout: number;
   activity: number;
   run: number;
+  runWatch: boolean;
   steps: number;
   stepsCounted: number;
   total: number;
@@ -77,6 +79,7 @@ export function dayEnergy(date: string, inp: EnergyInputs): DayEnergy | null {
   const activity = acts.reduce((a, x) => a + x.kcal, 0);
   const dayRuns = (inp.runs ?? []).filter((r) => r.date === date);
   const run = dayRuns.reduce((a, r) => a + runKcalUsed(r, weightKg), 0);
+  const runWatch = dayRuns.some((r) => r.kcalUse === 'watch' && !!r.kcalWatch);
   const log = inp.dailyLogs.find((l) => l.date === date);
   const steps = log?.steps ?? 0;
   const covered =
@@ -93,6 +96,7 @@ export function dayEnergy(date: string, inp: EnergyInputs): DayEnergy | null {
     workout,
     activity,
     run,
+    runWatch,
     steps: stepsK,
     stepsCounted,
     total,
@@ -100,6 +104,13 @@ export function dayEnergy(date: string, inp: EnergyInputs): DayEnergy | null {
     balance: intake === null ? null : intake - total,
     band: uncertaintyBand(total, intake),
   };
+}
+
+export function runNote(e: Pick<DayEnergy, 'run' | 'runWatch'>): string | null {
+  if (!(e.run > 0)) return null;
+  const kcal = Math.round(e.run);
+  if (e.runWatch) return `Inclui corrida: ${kcal} kcal (do relógio).`;
+  return `Inclui corrida: ${kcal} kcal (estimativa, faixa ${Math.round(kcal * (1 - RUN_KCAL_BAND))} a ${Math.round(kcal * (1 + RUN_KCAL_BAND))}).`;
 }
 
 export function lastDays(today: string, n: number, inp: EnergyInputs): DayEnergy[] {

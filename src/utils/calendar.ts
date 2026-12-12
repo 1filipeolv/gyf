@@ -1,4 +1,4 @@
-import { Activity, ActivityType, Attendance, Workout } from '../types';
+import { Activity, ActivityType, Attendance, Run, Workout } from '../types';
 import { addDays, fromDateKey, toDateKey } from './date';
 
 export const MONTH_NAMES = [
@@ -59,13 +59,14 @@ export type DayInfo = {
   workouts: Workout[];
   attendance?: Attendance;
   activities: Activity[];
+  runs: Run[];
   types: ActivityType[];
 };
 
-export function buildDayMap(workouts: Workout[], attendance: Attendance[], activities: Activity[] = []) {
+export function buildDayMap(workouts: Workout[], attendance: Attendance[], activities: Activity[] = [], runs: Run[] = []) {
   const map = new Map<string, DayInfo>();
   const get = (date: string) => {
-    const cur = map.get(date) ?? { workouts: [], activities: [], types: [] };
+    const cur = map.get(date) ?? { workouts: [], activities: [], runs: [], types: [] };
     map.set(date, cur);
     return cur;
   };
@@ -87,6 +88,11 @@ export function buildDayMap(workouts: Workout[], attendance: Attendance[], activ
     d.activities.push(a);
     addType(d, a.type);
   });
+  runs.forEach((r) => {
+    const d = get(r.date);
+    d.runs.push(r);
+    addType(d, 'run');
+  });
   map.forEach((d) => d.workouts.sort((a, b) => a.startedAt - b.startedAt));
   return map;
 }
@@ -97,11 +103,14 @@ export function monthStats(m: MonthRef, days: Map<string, DayInfo>, today: strin
   const keys = [...days.keys()].filter((k) => k >= start && k <= end);
   const workouts = keys.reduce((a, k) => a + (days.get(k)?.workouts.length ?? 0), 0);
   const activities = keys.reduce((a, k) => a + (days.get(k)?.activities.length ?? 0), 0);
+  const runList = keys.flatMap((k) => days.get(k)?.runs ?? []);
+  const runs = runList.length;
+  const runKm = Math.round(runList.reduce((a, r) => a + r.distanceKm, 0) * 10) / 10;
   const activeDays = keys.length;
   const lastDay = today < start ? null : today > end ? end : today;
   const elapsed = lastDay ? Number(lastDay.split('-')[2]) : 0;
   const perWeek = elapsed > 0 ? Math.round((activeDays / (elapsed / 7)) * 10) / 10 : null;
-  return { workouts, activities, activeDays, perWeek };
+  return { workouts, activities, runs, runKm, activeDays, perWeek };
 }
 
 export function streakDays(active: Set<string>, today: string) {

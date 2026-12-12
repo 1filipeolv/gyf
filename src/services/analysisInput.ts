@@ -24,13 +24,14 @@ const energyBlock = (d: DashData, today: string) => {
     workouts: d.workouts,
     activities: d.activities,
     dailyLogs: d.dailyLogs,
+    runs: d.runs,
   };
   const days = lastDays(today, 7, ei);
   if (!days.length) return 'sem registros (perfil incompleto ou sem peso)';
   const withBal = days.filter((x) => x.balance !== null);
   const t = learnedTdee(d.weights, d.dailyLogs, today);
   return {
-    observacao: 'estimativas: gasto = TMB + treino + atividades + passos sem sobreposição, incerteza de cerca de 15%',
+    observacao: 'estimativas: gasto = TMB + treino + atividades + corrida + passos sem sobreposição, incerteza de cerca de 15%',
     gastoEstimadoMedio7d: meanOf(days.map((x) => x.total)),
     diasComIngestao: withBal.length,
     balancoMedio7d: withBal.length ? meanOf(withBal.map((x) => x.balance as number)) : 'sem registros',

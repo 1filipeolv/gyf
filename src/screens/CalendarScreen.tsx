@@ -36,11 +36,15 @@ import {
 } from '../utils/calendar';
 import { addDays, formatDateBR, formatDuration, fromDateKey, toDateKey } from '../utils/date';
 import { toast } from '../utils/toast';
+import { paceLabel } from '../utils/running';
+import { fmtSec } from '../utils/runUi';
 import { haptic } from '../utils/haptics';
 import { fmtKg } from '../utils/stats';
 import { colors, radius, spacing } from '../theme';
 
 const RECENT_DAYS = 182;
+
+const kmText = (km: number) => (Math.round(km * 10) / 10).toFixed(1).replace('.', ',');
 
 export default function CalendarScreen() {
   const { user } = useAuth();
@@ -109,11 +113,13 @@ export default function CalendarScreen() {
     }, [loadMonth, loadRecent, month])
   );
 
-  const days = useMemo(() => buildDayMap(monthWorkouts, monthAttendance, monthActivities), [monthWorkouts, monthAttendance, monthActivities]);
+  const monthRuns = useMemo(() => dash.runs.filter((r) => r.date >= monthStart(month) && r.date <= monthEnd(month)), [dash.runs, month]);
+  const days = useMemo(() => buildDayMap(monthWorkouts, monthAttendance, monthActivities, monthRuns), [monthWorkouts, monthAttendance, monthActivities, monthRuns]);
+  const activeAll = useMemo(() => new Set([...recentActive, ...dash.runs.map((r) => r.date)]), [recentActive, dash.runs]);
   const grid = useMemo(() => buildMonthGrid(month), [month]);
   const stats = useMemo(() => monthStats(month, days, today), [month, days, today]);
-  const dayStreak = useMemo(() => streakDays(recentActive, today), [recentActive, today]);
-  const weekStreak = useMemo(() => streakWeeksByDays(recentActive, target, today), [recentActive, target, today]);
+  const dayStreak = useMemo(() => streakDays(activeAll, today), [activeAll, today]);
+  const weekStreak = useMemo(() => streakWeeksByDays(activeAll, target, today), [activeAll, target, today]);
 
   const isCurrent = sameMonth(month, nowMonth);
 
@@ -227,6 +233,7 @@ export default function CalendarScreen() {
                           <View key={t} style={[styles.dot, { backgroundColor: ACTIVITY_COLORS[t] }]} />
                         ))}
                       </View>
+                      {!!d?.runs.length && <Text style={styles.cellKm}>{kmText(d.runs.reduce((a, r) => a + r.distanceKm, 0))}</Text>}
                       {key <= today && (
                         <View
                           style={[
@@ -255,6 +262,7 @@ export default function CalendarScreen() {
       <View style={styles.stats}>
         <Stat label="Treinos" value={String(stats.workouts)} />
         <Stat label="Atividades" value={String(stats.activities)} />
+        <Stat label="Corridas" value={stats.runs ? `${stats.runs} · ${kmText(stats.runKm)} km` : '0'} />
         <Stat label="Dias ativos" value={String(stats.activeDays)} />
       </View>
       <View style={styles.stats}>
@@ -311,6 +319,20 @@ export default function CalendarScreen() {
           </Pressable>
         );
       })}
+      {info?.runs.map((r) => (
+        <Pressable key={r.id} onPress={() => nav.navigate('RunDetail', { runId: r.id })} style={styles.item}>
+          <View style={[styles.itemIcon, { backgroundColor: ACTIVITY_COLORS.run }]}>
+            <Ionicons name={ACTIVITY_ICONS.run} size={20} color={colors.text} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.itemTitle}>Corrida · {kmText(r.distanceKm)} km</Text>
+            <Text style={styles.itemMeta}>
+              {[fmtSec(r.durationSec), paceLabel(r.durationSec, r.distanceKm), `esforço ${r.rpe}`].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
+      ))}
       {info?.attendance && (
         <View style={styles.item}>
           <View style={[styles.itemIcon, { backgroundColor: ACTIVITY_COLORS[info.attendance.type] }]}>
@@ -376,6 +398,7 @@ const styles = StyleSheet.create({
   dayNum: { color: colors.muted, fontSize: 15, fontWeight: '600' },
   dayNumActive: { color: colors.text, fontWeight: '800' },
   dots: { flexDirection: 'row', gap: 3, height: 7, marginTop: 3 },
+  cellKm: { color: ACTIVITY_COLORS.run, fontSize: 10, fontWeight: '700', lineHeight: 12 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   kbar: { width: 18, height: 3, borderRadius: 2, marginTop: 3 },
   stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },

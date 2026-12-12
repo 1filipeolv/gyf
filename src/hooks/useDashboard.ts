@@ -9,9 +9,10 @@ import { listPhotos } from '../services/photos';
 import { listActivitiesRange } from '../services/activities';
 import { listDailyLogs } from '../services/dailyLogs';
 import { listPlans } from '../services/plans';
+import { listRuns } from '../services/runs';
 import { planTarget } from '../utils/plan';
 import { addDays, toDateKey } from '../utils/date';
-import { Activity, BodyWeight, DailyLog, Measurement, ProgressPhoto, UserProfile, Workout } from '../types';
+import { Activity, BodyWeight, DailyLog, Measurement, ProgressPhoto, Run, UserProfile, Workout } from '../types';
 
 export type DashData = {
   profile: UserProfile | null;
@@ -21,10 +22,11 @@ export type DashData = {
   photos: ProgressPhoto[];
   activities: Activity[];
   dailyLogs: DailyLog[];
+  runs: Run[];
   planTarget: number | null;
 };
 
-const empty: DashData = { profile: null, workouts: [], weights: [], measurements: [], photos: [], activities: [], dailyLogs: [], planTarget: null };
+const empty: DashData = { profile: null, workouts: [], weights: [], measurements: [], photos: [], activities: [], dailyLogs: [], runs: [], planTarget: null };
 
 export function useDashboard() {
   const { user } = useAuth();
@@ -36,7 +38,7 @@ export function useDashboard() {
     try {
       const today = toDateKey();
       const from = addDays(today, -90);
-      const [profile, workouts, weights, measurements, photos, activities, dailyLogs, plans] = await Promise.all([
+      const [profile, workouts, weights, measurements, photos, activities, dailyLogs, plans, runs] = await Promise.all([
         getProfile(user.uid),
         listWorkouts(user.uid),
         listWeights(user.uid),
@@ -45,8 +47,9 @@ export function useDashboard() {
         listActivitiesRange(user.uid, from, today),
         listDailyLogs(user.uid, from, today),
         listPlans(user.uid).catch(() => []),
+        listRuns(user.uid).catch(() => [] as Run[]),
       ]);
-      setData({ profile, workouts, weights, measurements, photos, activities, dailyLogs, planTarget: planTarget(plans) });
+      setData({ profile, workouts, weights, measurements, photos, activities, dailyLogs, runs, planTarget: planTarget(plans) });
     } catch {
     } finally {
       setLoading(false);

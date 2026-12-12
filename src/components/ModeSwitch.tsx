@@ -5,14 +5,14 @@ import { MODE_LABELS } from '../utils/runUi';
 import { colors, radius, spacing, tints, touch } from '../theme';
 import Text from './Text';
 
-export type TrainMode = 'workout' | 'run';
+export type TrainMode = 'workout' | 'run' | 'week';
 
 type Props = { mode: TrainMode; onChange: (m: TrainMode) => void };
 
 export default function ModeSwitch({ mode, onChange }: Props) {
   return (
     <View style={styles.wrap}>
-      {(['workout', 'run'] as TrainMode[]).map((m) => (
+      {(['workout', 'run', 'week'] as TrainMode[]).map((m) => (
         <Pressable
           key={m}
           accessibilityRole="button"

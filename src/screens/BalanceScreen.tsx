@@ -17,7 +17,7 @@ import { useDashboard } from '../hooks/useDashboard';
 import { RootStackParamList } from '../navigation/types';
 import { DEFAULT_LOSS, LOSS_RATES } from '../constants/effort';
 import { updateProfile } from '../services/profile';
-import { dayEnergy, lastDays, missingProfile, Overrides, planTargets, weekSummary } from '../utils/balance';
+import { dayEnergy, lastDays, missingProfile, Overrides, planTargets, runNote, weekSummary } from '../utils/balance';
 import { dailyDeficit, GOAL_RULES, GoalKey, uncertaintyBand } from '../utils/energy';
 import { parseNum } from '../utils/workout';
 import { toDateKey } from '../utils/date';
@@ -64,8 +64,9 @@ export default function BalanceScreen() {
       workouts: dash.workouts,
       activities: dash.activities,
       dailyLogs: dash.dailyLogs,
+      runs: dash.runs,
     }),
-    [dash.profile, dash.weights, dash.workouts, dash.activities, dash.dailyLogs, lossKg]
+    [dash.profile, dash.weights, dash.workouts, dash.activities, dash.dailyLogs, dash.runs, lossKg]
   );
 
   const missing = missingProfile(dash.profile, dash.weights.length > 0);
@@ -192,9 +193,15 @@ export default function BalanceScreen() {
           <View style={styles.rows}>
             <Row label="Corpo em repouso" value={n0(todayE.bmr)} />
             <Row label="Treino" value={`+${n0(todayE.workout)}`} />
+            {todayE.run > 0 && <Row label={todayE.runWatch ? 'Corrida (relógio)' : 'Corrida (estimativa)'} value={`+${n0(todayE.run)}`} />}
             <Row label={`Passos (${n0(todayE.stepsCounted)})`} value={`+${n0(todayE.steps)}`} />
             <Row label="Outras atividades" value={`+${n0(todayE.activity)}`} />
           </View>
+          {!!runNote(todayE) && (
+            <Text variant="caption" tone="muted">
+              {runNote(todayE)}
+            </Text>
+          )}
           <Text variant="caption" tone="muted">
             Corpo em repouso (TMB) é o que você gasta parado. Treino usa a duração real e o esforço do Perfil. Passos já contados em corrida ou caminhada não entram duas vezes.
           </Text>
